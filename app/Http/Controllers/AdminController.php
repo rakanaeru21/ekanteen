@@ -1,0 +1,222 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules;
+
+class AdminController extends Controller
+{
+    /**
+     * Tampilkan halaman kelola penjual
+     */
+    public function sellers()
+    {
+        return view('admin.sellers');
+    }
+
+    /**
+     * Tambah penjual baru oleh admin
+     */
+    public function storeSeller(Request $request)
+    {
+        $request->validate([
+            'name'     => ['required', 'string', 'max:255'],
+            'email'    => ['required', 'string', 'email', 'max:255', 'unique:users'],
+            'nomer_hp' => ['nullable', 'string', 'max:15'],
+            'password' => ['required', 'string', 'min:8'],
+            'status'   => ['required', 'in:pending,active'],
+        ], [
+            'name.required'      => 'Nama lengkap wajib diisi.',
+            'email.required'     => 'Email wajib diisi.',
+            'email.email'        => 'Format email tidak valid.',
+            'email.unique'       => 'Email sudah terdaftar.',
+            'nomer_hp.max'       => 'Nomor HP maksimal 15 karakter.',
+            'password.required'  => 'Password wajib diisi.',
+            'password.min'       => 'Password minimal 8 karakter.',
+            'status.required'    => 'Status wajib dipilih.',
+            'status.in'          => 'Status tidak valid.',
+        ]);
+
+        $user = User::create([
+            'name'     => $request->name,
+            'email'    => $request->email,
+            'nomer_hp' => $request->nomer_hp,
+            'role'     => 'penjual',
+            'status'   => $request->status, // Admin bisa langsung set status
+            'password' => Hash::make($request->password),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Penjual berhasil ditambahkan!',
+            'data'    => $user
+        ]);
+    }
+
+    /**
+     * Approve penjual
+     */
+    public function approveSeller($id)
+    {
+        $seller = User::where('role', 'penjual')->findOrFail($id);
+        $seller->update(['status' => 'active']);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Penjual berhasil disetujui!'
+        ]);
+    }
+
+    /**
+     * Update penjual
+     */
+    public function updateSeller(Request $request, $id)
+    {
+        try {
+            $seller = User::where('role', 'penjual')->findOrFail($id);
+
+            $validated = $request->validate([
+                'name'     => ['required', 'string', 'max:255'],
+                'email'    => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $id],
+                'nomer_hp' => ['nullable', 'string', 'max:15'],
+                'status'   => ['required', 'in:pending,active,inactive'],
+            ], [
+                'name.required'      => 'Nama lengkap wajib diisi.',
+                'email.required'     => 'Email wajib diisi.',
+                'email.email'        => 'Format email tidak valid.',
+                'email.unique'       => 'Email sudah digunakan oleh pengguna lain.',
+                'nomer_hp.max'       => 'Nomor HP maksimal 15 karakter.',
+                'status.required'    => 'Status wajib dipilih.',
+                'status.in'          => 'Status tidak valid.',
+            ]);
+
+            $seller->update([
+                'name'     => $validated['name'],
+                'email'    => $validated['email'],
+                'nomer_hp' => $validated['nomer_hp'],
+                'status'   => $validated['status'],
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Data penjual berhasil diupdate!',
+                'data'    => $seller->fresh()
+            ]);
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Data tidak valid.',
+                'errors'  => $e->errors()
+            ], 422);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan saat mengupdate data penjual.'
+            ], 500);
+        }
+    }
+
+    /**
+     * Hapus penjual
+     */
+    public function deleteSeller($id)
+    {
+        $seller = User::where('role', 'penjual')->findOrFail($id);
+        $seller->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Penjual berhasil dihapus!'
+        ]);
+    }
+
+    /**
+     * Update data pengguna/siswa
+     */
+    public function updateUser(Request $request, $id)
+    {
+        try {
+            $user = User::where('role', 'user')->findOrFail($id);
+
+            // Debug: Log request data
+            \Log::info('Update User Request Data:', $request->all());
+
+            $validated = $request->validate([
+                'name'     => ['required', 'string', 'max:255'],
+                'email'    => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $id],
+                'kelas'    => ['nullable', 'string', 'in:10,11,12'],
+                'jurusan'  => ['nullable', 'string', 'in:Rekayasa Perangkat Lunak,Manjemen Perkantoran,Desain Komunikasi Visual 1,Desain Komunikasi Visual 2,Bisnis Retail,Akutansi'],
+                'nomer_hp' => ['nullable', 'string', 'max:15'],
+            ], [
+                'name.required'      => 'Nama lengkap wajib diisi.',
+                'email.required'     => 'Email wajib diisi.',
+                'email.email'        => 'Format email tidak valid.',
+                'email.unique'       => 'Email sudah digunakan oleh pengguna lain.',
+                'kelas.in'           => 'Kelas harus 10, 11, atau 12.',
+                'jurusan.in'         => 'Jurusan tidak valid.',
+                'nomer_hp.max'       => 'Nomor HP maksimal 15 karakter.',
+            ]);
+
+            // Debug: Log validated data
+            \Log::info('Validated User Data:', $validated);
+
+            $user->update([
+                'name'     => $validated['name'],
+                'email'    => $validated['email'],
+                'kelas'    => $validated['kelas'],
+                'jurusan'  => $validated['jurusan'],
+                'nomer_hp' => $validated['nomer_hp'],
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Data siswa berhasil diupdate!',
+                'data'    => $user->fresh()
+            ]);
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            // Debug: Log validation errors
+            \Log::error('Validation Errors:', $e->errors());
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Data tidak valid.',
+                'errors'  => $e->errors()
+            ], 422);
+        } catch (\Exception $e) {
+            // Debug: Log general errors
+            \Log::error('Update User Error:', ['error' => $e->getMessage()]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan saat mengupdate data siswa.'
+            ], 500);
+        }
+    }
+
+    /**
+     * Hapus pengguna/siswa
+     */
+    public function deleteUser($id)
+    {
+        try {
+            $user = User::where('role', 'user')->findOrFail($id);
+            $user->delete();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Data siswa berhasil dihapus!'
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan saat menghapus data siswa.'
+            ], 500);
+        }
+    }
+}

@@ -656,20 +656,25 @@
                         </td>
                         <td>{{ $seller->created_at->format('d M Y') }}</td>
                         <td>
-                            @if($index % 3 == 0)
+                            @php
+                                $status = $seller->status ?? 'pending';
+                            @endphp
+                            @if($status == 'pending')
                                 <span class="status-badge status-pending">Pending</span>
-                            @else
+                            @elseif($status == 'active')
                                 <span class="status-badge status-active">Aktif</span>
+                            @else
+                                <span class="status-badge status-inactive">Nonaktif</span>
                             @endif
                         </td>
                         <td>
                             <div class="action-buttons-table">
-                                @if($index % 3 == 0)
+                                @if($status == 'pending')
                                     <button class="btn-sm btn-approve" onclick="approveSeller({{ $seller->id }})">
                                         <i class="fas fa-check"></i>
                                     </button>
                                 @endif
-                                <button class="btn-sm btn-edit" onclick="editSeller({{ $seller->id }})">
+                                <button class="btn-sm btn-edit" onclick="editSeller({{ $seller->id }}, {{ json_encode($seller->name) }}, {{ json_encode($seller->email) }}, {{ json_encode($seller->nomer_hp ?? '') }}, {{ json_encode($status) }})">
                                     <i class="fas fa-edit"></i>
                                 </button>
                                 <button class="btn-sm btn-delete" onclick="deleteSeller({{ $seller->id }})">
@@ -701,6 +706,87 @@
             </div>
         </div>
     </main>
+
+    <!-- Modal Tambah Penjual -->
+    <div id="addSellerModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; align-items: center; justify-content: center;">
+        <div style="background: white; border-radius: 12px; padding: 32px; width: 90%; max-width: 500px; max-height: 90vh; overflow-y: auto;">
+            <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 24px;">
+                <h3 style="margin: 0; font-family: 'Poppins', sans-serif; font-size: 1.3rem; font-weight: 600; color: var(--black);">Tambah Penjual Baru</h3>
+                <button onclick="closeAddSellerModal()" style="background: none; border: none; font-size: 1.5rem; color: var(--gray-400); cursor: pointer; margin-left: auto;">&times;</button>
+            </div>
+            <form id="addSellerForm">
+                @csrf
+                <div id="addModalAlert" style="display: none; padding: 12px; border-radius: 8px; margin-bottom: 16px;"></div>
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; margin-bottom: 4px; font-size: 0.9rem; font-weight: 500; color: var(--gray-600);">Nama Lengkap <span style="color: var(--red);">*</span></label>
+                    <input type="text" name="name" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--gray-200); border-radius: 8px; font-size: 0.9rem;">
+                </div>
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; margin-bottom: 4px; font-size: 0.9rem; font-weight: 500; color: var(--gray-600);">Email <span style="color: var(--red);">*</span></label>
+                    <input type="email" name="email" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--gray-200); border-radius: 8px; font-size: 0.9rem;">
+                </div>
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; margin-bottom: 4px; font-size: 0.9rem; font-weight: 500; color: var(--gray-600);">Nomor HP</label>
+                    <input type="text" name="nomer_hp" style="width: 100%; padding: 10px 12px; border: 1px solid var(--gray-200); border-radius: 8px; font-size: 0.9rem;">
+                </div>
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; margin-bottom: 4px; font-size: 0.9rem; font-weight: 500; color: var(--gray-600);">Password <span style="color: var(--red);">*</span></label>
+                    <input type="password" name="password" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--gray-200); border-radius: 8px; font-size: 0.9rem;">
+                </div>
+                <div style="margin-bottom: 24px;">
+                    <label style="display: block; margin-bottom: 4px; font-size: 0.9rem; font-weight: 500; color: var(--gray-600);">Status <span style="color: var(--red);">*</span></label>
+                    <select name="status" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--gray-200); border-radius: 8px; font-size: 0.9rem;">
+                        <option value="pending">Pending (Menunggu Verifikasi)</option>
+                        <option value="active">Aktif</option>
+                    </select>
+                </div>
+                <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                    <button type="button" onclick="closeAddSellerModal()" style="padding: 10px 20px; border: 1px solid var(--gray-300); background: white; color: var(--gray-600); border-radius: 8px; font-size: 0.9rem; cursor: pointer;">Batal</button>
+                    <button type="submit" style="padding: 10px 20px; background: var(--orange); color: white; border: none; border-radius: 8px; font-size: 0.9rem; cursor: pointer;">Tambah Penjual</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Edit Penjual -->
+    <div id="editSellerModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; align-items: center; justify-content: center;">
+        <div style="background: white; border-radius: 12px; padding: 32px; width: 90%; max-width: 500px; max-height: 90vh; overflow-y: auto;">
+            <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 24px;">
+                <h3 style="margin: 0; font-family: 'Poppins', sans-serif; font-size: 1.3rem; font-weight: 600; color: var(--black);">Edit Penjual</h3>
+                <button onclick="closeEditSellerModal()" style="background: none; border: none; font-size: 1.5rem; color: var(--gray-400); cursor: pointer; margin-left: auto;">&times;</button>
+            </div>
+            <form id="editSellerForm">
+                @csrf
+                @method('PUT')
+                <input type="hidden" name="sellerId" id="editSellerId">
+                <div id="editModalAlert" style="display: none; padding: 12px; border-radius: 8px; margin-bottom: 16px;"></div>
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; margin-bottom: 4px; font-size: 0.9rem; font-weight: 500; color: var(--gray-600);">Nama Lengkap <span style="color: var(--red);">*</span></label>
+                    <input type="text" name="name" id="editSellerName" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--gray-200); border-radius: 8px; font-size: 0.9rem;">
+                </div>
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; margin-bottom: 4px; font-size: 0.9rem; font-weight: 500; color: var(--gray-600);">Email <span style="color: var(--red);">*</span></label>
+                    <input type="email" name="email" id="editSellerEmail" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--gray-200); border-radius: 8px; font-size: 0.9rem;">
+                </div>
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; margin-bottom: 4px; font-size: 0.9rem; font-weight: 500; color: var(--gray-600);">Nomor HP</label>
+                    <input type="text" name="nomer_hp" id="editSellerPhone" style="width: 100%; padding: 10px 12px; border: 1px solid var(--gray-200); border-radius: 8px; font-size: 0.9rem;">
+                </div>
+                <div style="margin-bottom: 24px;">
+                    <label style="display: block; margin-bottom: 4px; font-size: 0.9rem; font-weight: 500; color: var(--gray-600);">Status <span style="color: var(--red);">*</span></label>
+                    <select name="status" id="editSellerStatus" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--gray-200); border-radius: 8px; font-size: 0.9rem;">
+                        <option value="pending">Pending (Menunggu Verifikasi)</option>
+                        <option value="active">Aktif</option>
+                        <option value="inactive">Nonaktif</option>
+                    </select>
+                </div>
+                <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                    <button type="button" onclick="closeEditSellerModal()" style="padding: 10px 20px; border: 1px solid var(--gray-300); background: white; color: var(--gray-600); border-radius: 8px; font-size: 0.9rem; cursor: pointer;">Batal</button>
+                    <button type="submit" style="padding: 10px 20px; background: var(--blue); color: white; border: none; border-radius: 8px; font-size: 0.9rem; cursor: pointer;">Update</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <script>
         // ==================== SIDEBAR FUNCTIONALITY ====================
@@ -769,35 +855,203 @@
 
         // ==================== SELLER ACTIONS ====================
         function addSeller() {
-            alert('Add seller functionality will be implemented');
-            // TODO: Implement add seller modal/page
+            document.getElementById('addSellerModal').style.display = 'flex';
         }
 
-        function editSeller(sellerId) {
-            alert('Edit seller functionality will be implemented');
-            // TODO: Implement edit seller modal/page
+        function closeAddSellerModal() {
+            document.getElementById('addSellerModal').style.display = 'none';
+            document.getElementById('addSellerForm').reset();
+            hideAlert('addModalAlert');
         }
 
-        function approveSeller(sellerId) {
+        function editSeller(sellerId, name, email, phone, status) {
+            document.getElementById('editSellerId').value = sellerId;
+            document.getElementById('editSellerName').value = name;
+            document.getElementById('editSellerEmail').value = email;
+            document.getElementById('editSellerPhone').value = phone || '';
+            document.getElementById('editSellerStatus').value = status;
+            document.getElementById('editSellerModal').style.display = 'flex';
+        }
+
+        function closeEditSellerModal() {
+            document.getElementById('editSellerModal').style.display = 'none';
+            document.getElementById('editSellerForm').reset();
+            hideAlert('editModalAlert');
+        }
+
+        function showAlert(elementId, message, type = 'error') {
+            const alertEl = document.getElementById(elementId);
+            // Handle multiline messages
+            if (message.includes('\n')) {
+                alertEl.innerHTML = message.replace(/\n/g, '<br>');
+            } else {
+                alertEl.textContent = message;
+            }
+            alertEl.style.display = 'block';
+            alertEl.style.background = type === 'success' ? 'var(--green-light)' : 'var(--red-light)';
+            alertEl.style.color = type === 'success' ? 'var(--green)' : 'var(--red)';
+            alertEl.style.border = `1px solid ${type === 'success' ? 'var(--green)' : 'var(--red)'}`;
+        }
+
+        function hideAlert(elementId) {
+            document.getElementById(elementId).style.display = 'none';
+        }
+
+        // Handle Add Seller Form
+        document.getElementById('addSellerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Menambahkan...';
+
+            try {
+                const response = await fetch('{{ route("admin.sellers.store") }}', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    }
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert('addModalAlert', result.message, 'success');
+                    setTimeout(() => {
+                        closeAddSellerModal();
+                        location.reload(); // Reload untuk update table
+                    }, 1500);
+                } else {
+                    showAlert('addModalAlert', result.message || 'Terjadi kesalahan');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('addModalAlert', 'Terjadi kesalahan sistem');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
+            }
+        });
+
+        // Handle Edit Seller Form
+        document.getElementById('editSellerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const sellerId = formData.get('sellerId');
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Mengupdate...';
+            hideAlert('editModalAlert');
+
+            // Add _method untuk Laravel PUT simulation
+            formData.append('_method', 'PUT');
+
+            try {
+                const response = await fetch(`{{ route("admin.sellers.update", ['id' => '__ID__']) }}`.replace('__ID__', sellerId), {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    }
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    showAlert('editModalAlert', result.message, 'success');
+                    setTimeout(() => {
+                        closeEditSellerModal();
+                        location.reload(); // Reload untuk update table
+                    }, 1500);
+                } else {
+                    // Handle validation errors
+                    if (result.errors) {
+                        let errorMessage = 'Validation errors:\n';
+                        Object.values(result.errors).forEach(errors => {
+                            errors.forEach(error => {
+                                errorMessage += '• ' + error + '\n';
+                            });
+                        });
+                        showAlert('editModalAlert', errorMessage);
+                    } else {
+                        showAlert('editModalAlert', result.message || 'Terjadi kesalahan saat mengupdate data');
+                    }
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('editModalAlert', 'Terjadi kesalahan sistem. Silakan coba lagi.');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
+            }
+        });
+
+        async function approveSeller(sellerId) {
             if (confirm('Apakah Anda yakin ingin menyetujui penjual ini?')) {
-                alert('Approve seller functionality will be implemented');
-                // TODO: Implement approve seller via AJAX
-                // Update status badge in table
-                const row = document.querySelector(`tr[data-seller-id="${sellerId}"]`);
-                const statusCell = row.cells[7];
-                statusCell.innerHTML = '<span class="status-badge status-active">Aktif</span>';
+                try {
+                    const response = await fetch(`{{ route("admin.sellers.approve", ['id' => '__ID__']) }}`.replace('__ID__', sellerId), {
+                        method: 'PUT',
+                        headers: {
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                            'Content-Type': 'application/json'
+                        }
+                    });
 
-                // Remove approve button
-                const actionCell = row.cells[8];
-                const approveBtn = actionCell.querySelector('.btn-approve');
-                if (approveBtn) approveBtn.remove();
+                    const result = await response.json();
+
+                    if (result.success) {
+                        // Update status badge in table
+                        const row = document.querySelector(`tr[data-seller-id="${sellerId}"]`);
+                        const statusCell = row.cells[7];
+                        statusCell.innerHTML = '<span class="status-badge status-active">Aktif</span>';
+
+                        // Remove approve button
+                        const actionCell = row.cells[8];
+                        const approveBtn = actionCell.querySelector('.btn-approve');
+                        if (approveBtn) approveBtn.remove();
+
+                        alert(result.message);
+                    } else {
+                        alert(result.message || 'Terjadi kesalahan');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('Terjadi kesalahan sistem');
+                }
             }
         }
 
-        function deleteSeller(sellerId) {
-            if (confirm('Apakah Anda yakin ingin menghapus penjual ini?')) {
-                alert('Delete seller functionality will be implemented');
-                // TODO: Implement delete seller via AJAX
+        async function deleteSeller(sellerId) {
+            if (confirm('Apakah Anda yakin ingin menghapus penjual ini? Data yang dihapus tidak dapat dikembalikan.')) {
+                try {
+                    const response = await fetch(`{{ route("admin.sellers.delete", ['id' => '__ID__']) }}`.replace('__ID__', sellerId), {
+                        method: 'DELETE',
+                        headers: {
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                            'Content-Type': 'application/json'
+                        }
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        // Remove row from table
+                        const row = document.querySelector(`tr[data-seller-id="${sellerId}"]`);
+                        if (row) row.remove();
+
+                        alert(result.message);
+                    } else {
+                        alert(result.message || 'Terjadi kesalahan');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('Terjadi kesalahan sistem');
+                }
             }
         }
 

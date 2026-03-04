@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AdminController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -34,7 +35,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('/users', function () {
         return view('admin.users');
     })->name('admin.users');
-    Route::get('/sellers', function () {
-        return view('admin.sellers');
-    })->name('admin.sellers');
+    Route::put('/users/{id}', [AdminController::class, 'updateUser'])->name('admin.users.update');
+    Route::delete('/users/{id}', [AdminController::class, 'deleteUser'])->name('admin.users.delete');
+    Route::get('/sellers', [AdminController::class, 'sellers'])->name('admin.sellers');
+    Route::post('/sellers', [AdminController::class, 'storeSeller'])->name('admin.sellers.store');
+    Route::put('/sellers/{id}/approve', [AdminController::class, 'approveSeller'])->name('admin.sellers.approve');
+    Route::put('/sellers/{id}', [AdminController::class, 'updateSeller'])->name('admin.sellers.update');
+    Route::delete('/sellers/{id}', [AdminController::class, 'deleteSeller'])->name('admin.sellers.delete');
 });

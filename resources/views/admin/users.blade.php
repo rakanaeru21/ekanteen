@@ -441,12 +441,17 @@
             border-radius: 6px;
             cursor: pointer;
             transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
         }
         .page-btn:hover,
         .page-btn.active {
             background: var(--orange);
             color: var(--white);
             border-color: var(--orange);
+        }
+        .page-btn:hover {
+            transform: translateY(-1px);
         }
 
         /* ========== MODAL ========== */
@@ -740,7 +745,8 @@
             //     $query->where('status', $status);
             // }
 
-            $users = $query->latest()->get();
+            // Implement pagination with 10 users per page
+            $users = $query->latest()->paginate(10)->withQueryString();
         @endphp
         <!-- Page Header -->
         <div class="page-header">
@@ -749,10 +755,10 @@
                 <p class="page-subtitle">Kelola semua pengguna yang terdaftar di sistem E-Kanteen</p>
             </div>
             <div class="action-buttons">
-                <button class="btn btn-primary" onclick="exportUsers()">
+                {{-- <button class="btn btn-primary" onclick="exportUsers()">
                     <i class="fas fa-download"></i>
                     Export Data
-                </button>
+                </button> --}}
             </div>
         </div>
 
@@ -823,7 +829,7 @@
                 <tbody id="usersTableBody">
                     @forelse($users as $index => $user)
                     <tr data-user-id="{{ $user->id }}">
-                        <td style="text-align: center;">{{ $index + 1 }}</td>
+                        <td style="text-align: center;">{{ ($users->currentPage() - 1) * $users->perPage() + $loop->iteration }}</td>
                         <td>
                             <div style="display: flex; align-items: center; gap: 12px;">
                                 <div class="user-avatar" style="width: 40px; height: 40px; font-size: 0.9rem; flex-shrink: 0;">
@@ -885,15 +891,72 @@
                 <div class="pagination-info">
                     @php
                         $totalUsers = \App\Models\User::where('role', 'user')->count();
+                        $from = ($users->currentPage() - 1) * $users->perPage() + 1;
+                        $to = min($users->currentPage() * $users->perPage(), $users->total());
                     @endphp
-                    Menampilkan {{ $users->count() }} dari {{ $totalUsers }} pengguna
-                    @if(request()->hasAny(['search', 'kelas', 'jurusan', 'status']))
-                        <span style="color: var(--orange); font-weight: 500;"> (difilter)</span>
+                    <div>
+                        Menampilkan {{ $from }} - {{ $to }} dari {{ $users->total() }} pengguna
+                        @if(request()->hasAny(['search', 'kelas', 'jurusan', 'status']))
+                            <span style="color: var(--orange); font-weight: 500;"> (difilter dari {{ $totalUsers }} total)</span>
+                        @endif
+                    </div>
+                    @if($users->hasPages())
+                        <div style="font-size: 0.8rem; color: var(--gray-400); margin-top: 4px;">
+                            Halaman {{ $users->currentPage() }} dari {{ $users->lastPage() }}
+                        </div>
                     @endif
                 </div>
                 <div class="pagination">
-                    <!-- Pagination will be implemented later with Laravel paginate -->
-                    <button class="page-btn active">1</button>
+                    @if ($users->hasPages())
+                        {{-- Previous Page Link --}}
+                        @if (!$users->onFirstPage())
+                            <a href="{{ $users->previousPageUrl() }}" class="page-btn">
+                                <i class="fas fa-chevron-left"></i>
+                            </a>
+                        @endif
+
+                        {{-- Pagination Elements --}}
+                        @php
+                            $currentPage = $users->currentPage();
+                            $lastPage = $users->lastPage();
+                            $start = max(1, $currentPage - 2);
+                            $end = min($lastPage, $currentPage + 2);
+                        @endphp
+
+                        {{-- First Page Link --}}
+                        @if($start > 1)
+                            <a href="{{ $users->url(1) }}" class="page-btn">1</a>
+                            @if($start > 2)
+                                <span class="page-btn" style="border: none; cursor: default;">...</span>
+                            @endif
+                        @endif
+
+                        {{-- Page Number Links --}}
+                        @for ($page = $start; $page <= $end; $page++)
+                            @if ($page == $currentPage)
+                                <span class="page-btn active">{{ $page }}</span>
+                            @else
+                                <a href="{{ $users->url($page) }}" class="page-btn">{{ $page }}</a>
+                            @endif
+                        @endfor
+
+                        {{-- Last Page Link --}}
+                        @if($end < $lastPage)
+                            @if($end < $lastPage - 1)
+                                <span class="page-btn" style="border: none; cursor: default;">...</span>
+                            @endif
+                            <a href="{{ $users->url($lastPage) }}" class="page-btn">{{ $lastPage }}</a>
+                        @endif
+
+                        {{-- Next Page Link --}}
+                        @if ($users->hasMorePages())
+                            <a href="{{ $users->nextPageUrl() }}" class="page-btn">
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                        @endif
+                    @else
+                        <span class="page-btn active">1</span>
+                    @endif
                 </div>
             </div>
         </div>
@@ -963,6 +1026,69 @@
         </div>
     </div>
 
+    <!-- ==================== MODAL EDIT SISWA ==================== -->
+    <div id="editUserModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Data Siswa</h2>
+                <button class="modal-close" onclick="closeEditUser()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="editUserForm">
+                    @csrf
+                    @method('PUT')
+                    <input type="hidden" name="userId" id="editUserId">
+                    <div id="editUserAlert" style="display: none; padding: 12px; border-radius: 8px; margin-bottom: 16px;"></div>
+
+                    <div style="margin-bottom: 16px;">
+                        <label style="display: block; margin-bottom: 4px; font-size: 0.9rem; font-weight: 500; color: var(--gray-600);">Nama Lengkap <span style="color: var(--red);">*</span></label>
+                        <input type="text" name="name" id="editUserName" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--gray-200); border-radius: 8px; font-size: 0.9rem;">
+                    </div>
+
+                    <div style="margin-bottom: 16px;">
+                        <label style="display: block; margin-bottom: 4px; font-size: 0.9rem; font-weight: 500; color: var(--gray-600);">Email <span style="color: var(--red);">*</span></label>
+                        <input type="email" name="email" id="editUserEmail" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--gray-200); border-radius: 8px; font-size: 0.9rem;">
+                    </div>
+
+                    <div style="margin-bottom: 16px;">
+                        <label style="display: block; margin-bottom: 4px; font-size: 0.9rem; font-weight: 500; color: var(--gray-600);">Nomor HP</label>
+                        <input type="text" name="nomer_hp" id="editUserPhone" style="width: 100%; padding: 10px 12px; border: 1px solid var(--gray-200); border-radius: 8px; font-size: 0.9rem;">
+                    </div>
+
+                    <div style="margin-bottom: 16px;">
+                        <label style="display: block; margin-bottom: 4px; font-size: 0.9rem; font-weight: 500; color: var(--gray-600);">Kelas</label>
+                        <select name="kelas" id="editUserKelas" style="width: 100%; padding: 10px 12px; border: 1px solid var(--gray-200); border-radius: 8px; font-size: 0.9rem;">
+                            <option value="">Pilih Kelas</option>
+                            <option value="10">Kelas 10</option>
+                            <option value="11">Kelas 11</option>
+                            <option value="12">Kelas 12</option>
+                        </select>
+                    </div>
+
+                    <div style="margin-bottom: 24px;">
+                        <label style="display: block; margin-bottom: 4px; font-size: 0.9rem; font-weight: 500; color: var(--gray-600);">Jurusan</label>
+                        <select name="jurusan" id="editUserJurusan" style="width: 100%; padding: 10px 12px; border: 1px solid var(--gray-200); border-radius: 8px; font-size: 0.9rem;">
+                            <option value="">Pilih Jurusan</option>
+                            <option value="Rekayasa Perangkat Lunak">Rekayasa Perangkat Lunak</option>
+                            <option value="Manjemen Perkantoran">Manjemen Perkantoran</option>
+                            <option value="Desain Komunikasi Visual 1">Desain Komunikasi Visual 1</option>
+                            <option value="Desain Komunikasi Visual 2">Desain Komunikasi Visual 2</option>
+                            <option value="Bisnis Retail">Bisnis Retail</option>
+                            <option value="Akutansi">Akutansi</option>
+                        </select>
+                    </div>
+
+                    <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                        <button type="button" onclick="closeEditUser()" style="padding: 10px 20px; border: 1px solid var(--gray-300); background: white; color: var(--gray-600); border-radius: 8px; font-size: 0.9rem; cursor: pointer;">Batal</button>
+                        <button type="submit" style="padding: 10px 20px; background: var(--blue); color: white; border: none; border-radius: 8px; font-size: 0.9rem; cursor: pointer;">Update Data</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <script>
         // ==================== SIDEBAR FUNCTIONALITY ====================
         const sidebar = document.getElementById('sidebar');
@@ -976,6 +1102,30 @@
                 if (window.innerWidth <= 1024 && (e.target === nav || e.target.matches('.nav::before'))) {
                     sidebar.classList.toggle('active');
                 }
+            });
+
+            // ==================== PAGINATION LOADING ====================
+            // Add loading state for pagination links
+            const paginationLinks = document.querySelectorAll('.pagination .page-btn[href]');
+            paginationLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    // Don't add loading if it's the current page
+                    if (this.classList.contains('active')) {
+                        e.preventDefault();
+                        return;
+                    }
+
+                    // Add loading state
+                    const originalContent = this.innerHTML;
+                    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                    this.style.pointerEvents = 'none';
+
+                    // Reset after a delay if navigation fails
+                    setTimeout(() => {
+                        this.innerHTML = originalContent;
+                        this.style.pointerEvents = 'auto';
+                    }, 5000);
+                });
             });
 
             // ==================== AUTO-FILTER FUNCTIONALITY ====================
@@ -992,13 +1142,25 @@
                 element.classList.remove('loading');
             }
 
-            // Auto-submit when dropdown filters change
-            const filterSelects = document.querySelectorAll('select[name="kelas"], select[name="jurusan"], select[name="status"]');
+            // Auto-submit when dropdown filters change (only for filter form, not modal forms)
+            const filterSelects = document.querySelectorAll('#filterForm select[name="kelas"], #filterForm select[name="jurusan"], #filterForm select[name="status"]');
 
             filterSelects.forEach(select => {
                 select.addEventListener('change', function() {
-                    console.log('Dropdown changed:', this.name, this.value);
+                    console.log('Filter dropdown changed:', this.name, this.value);
                     showLoading(this);
+
+                    // Reset to first page when filtering
+                    const currentUrl = new URL(window.location.href);
+                    currentUrl.searchParams.delete('page');
+
+                    // Update form action to remove page parameter
+                    const form = this.closest('form');
+                    const pageInput = form.querySelector('input[name="page"]');
+                    if (pageInput) {
+                        pageInput.remove();
+                    }
+
                     filterForm.submit();
                 });
             });
@@ -1020,6 +1182,18 @@
 
                     searchTimeout = setTimeout(() => {
                         console.log('Submitting search form');
+
+                        // Reset to first page when searching
+                        const currentUrl = new URL(window.location.href);
+                        currentUrl.searchParams.delete('page');
+
+                        // Update form action to remove page parameter
+                        const form = input.closest('form');
+                        const pageInput = form.querySelector('input[name="page"]');
+                        if (pageInput) {
+                            pageInput.remove();
+                        }
+
                         filterForm.submit();
                     }, 500); // Wait 500ms after user stops typing
                 });
@@ -1031,6 +1205,14 @@
                         clearTimeout(searchTimeout);
                         console.log('Enter pressed - immediate submit');
                         showLoading(this);
+
+                        // Reset to first page when searching
+                        const form = this.closest('form');
+                        const pageInput = form.querySelector('input[name="page"]');
+                        if (pageInput) {
+                            pageInput.remove();
+                        }
+
                         filterForm.submit();
                     }
                 });
@@ -1051,7 +1233,15 @@
 
         // ==================== USER ACTIONS ====================
         let currentUserId = null;
-        const allUsers = @json($users); // Pass users data to JavaScript
+        const allUsers = @json($users->items()); // Get only the current page items
+
+        // Store pagination info for JavaScript
+        const paginationInfo = {
+            currentPage: {{ $users->currentPage() }},
+            lastPage: {{ $users->lastPage() }},
+            perPage: {{ $users->perPage() }},
+            total: {{ $users->total() }}
+        };
 
         function viewUserDetail(userId) {
             currentUserId = userId;
@@ -1134,34 +1324,206 @@
 
         // Close modal when clicking outside
         document.addEventListener('click', function(e) {
-            const modal = document.getElementById('userDetailModal');
-            if (e.target === modal) {
+            const detailModal = document.getElementById('userDetailModal');
+            const editModal = document.getElementById('editUserModal');
+
+            if (e.target === detailModal) {
                 closeUserDetail();
+            }
+            if (e.target === editModal) {
+                closeEditUser();
             }
         });
 
         // Close modal with Escape key
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') {
-                closeUserDetail();
+                const detailModal = document.getElementById('userDetailModal');
+                const editModal = document.getElementById('editUserModal');
+
+                if (detailModal.classList.contains('active')) {
+                    closeUserDetail();
+                } else if (editModal.classList.contains('active')) {
+                    closeEditUser();
+                }
             }
         });
         function editUser(userId) {
-            alert('Edit user functionality will be implemented');
-            // TODO: Implement edit user modal/page
+            const user = allUsers.find(u => u.id === userId);
+            if (!user) {
+                alert('Data pengguna tidak ditemukan');
+                return;
+            }
+
+            // Populate edit form
+            document.getElementById('editUserId').value = user.id;
+            document.getElementById('editUserName').value = user.name || '';
+            document.getElementById('editUserEmail').value = user.email || '';
+            document.getElementById('editUserPhone').value = user.nomer_hp || '';
+            document.getElementById('editUserKelas').value = user.kelas || '';
+            document.getElementById('editUserJurusan').value = user.jurusan || '';
+
+            // Show edit modal
+            document.getElementById('editUserModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
         }
 
-        function deleteUser(userId) {
-            if (confirm('Apakah Anda yakin ingin menghapus pengguna ini?')) {
-                alert('Delete user functionality will be implemented');
-                // TODO: Implement delete user via AJAX
+        function closeEditUser() {
+            document.getElementById('editUserModal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+            document.getElementById('editUserForm').reset();
+            hideEditAlert();
+        }
+
+        function showEditAlert(message, type = 'error') {
+            const alertEl = document.getElementById('editUserAlert');
+            if (message.includes('\n')) {
+                alertEl.innerHTML = message.replace(/\n/g, '<br>');
+            } else {
+                alertEl.textContent = message;
+            }
+            alertEl.style.display = 'block';
+            alertEl.style.background = type === 'success' ? 'var(--green-light)' : 'var(--red-light)';
+            alertEl.style.color = type === 'success' ? 'var(--green)' : 'var(--red)';
+            alertEl.style.border = `1px solid ${type === 'success' ? 'var(--green)' : 'var(--red)'}`;
+        }
+
+        function hideEditAlert() {
+            document.getElementById('editUserAlert').style.display = 'none';
+        }
+
+        // Handle Edit User Form
+        document.getElementById('editUserForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const userId = formData.get('userId');
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+
+            // Debug: Log form data before sending
+            console.log('Form Data being sent:');
+            for (let [key, value] of formData.entries()) {
+                console.log(`${key}: "${value}"`);
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Mengupdate...';
+            hideEditAlert();
+
+            // Add _method for Laravel PUT simulation
+            formData.append('_method', 'PUT');
+
+            try {
+                const response = await fetch(`{{ route("admin.users.update", ['id' => '__ID__']) }}`.replace('__ID__', userId), {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    }
+                });
+
+                const result = await response.json();
+                console.log('Server response:', result);
+
+                if (response.ok && result.success) {
+                    showEditAlert(result.message, 'success');
+                    setTimeout(() => {
+                        closeEditUser();
+                        location.reload(); // Reload for update table
+                    }, 1500);
+                } else {
+                    // Handle validation errors
+                    if (result.errors) {
+                        let errorMessage = 'Validation errors:\n';
+                        Object.entries(result.errors).forEach(([field, errors]) => {
+                            errors.forEach(error => {
+                                errorMessage += `• ${field}: ${error}\n`;
+                            });
+                        });
+                        showEditAlert(errorMessage);
+                        console.error('Validation Errors:', result.errors);
+                    } else {
+                        showEditAlert(result.message || 'Terjadi kesalahan saat mengupdate data');
+                    }
+                }
+            } catch (error) {
+                console.error('Network Error:', error);
+                showEditAlert('Terjadi kesalahan sistem. Silakan coba lagi.');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
+            }
+        });
+
+        async function deleteUser(userId) {
+            if (confirm('Apakah Anda yakin ingin menghapus siswa ini? Data yang dihapus tidak dapat dikembalikan.')) {
+                try {
+                    const response = await fetch(`{{ route("admin.users.delete", ['id' => '__ID__']) }}`.replace('__ID__', userId), {
+                        method: 'DELETE',
+                        headers: {
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                            'Content-Type': 'application/json'
+                        }
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        // Remove row from table with animation
+                        const row = document.querySelector(`tr[data-user-id="${userId}"]`);
+                        if (row) {
+                            row.style.backgroundColor = '#fef2f2';
+                            row.style.transition = 'all 0.3s ease';
+                            setTimeout(() => {
+                                row.remove();
+                                updatePaginationInfo();
+                            }, 300);
+                        }
+            const tableBodyRows = document.querySelectorAll('#usersTableBody tr:not(.empty-row)');
+            const currentShowing = tableBodyRows.length;
+            const paginationInfo = document.querySelector('.pagination-info');
+
+            if (paginationInfo && currentShowing === 0 && {{ $users->currentPage() }} > 1) {
+                // If current page is empty and not first page, redirect to previous page
+                const currentUrl = new URL(window.location.href);
+                const currentPageParam = currentUrl.searchParams.get('page') || '1';
+                if (parseInt(currentPageParam) > 1) {
+                    currentUrl.searchParams.set('page', parseInt(currentPageParam) - 1);
+                    window.location.href = currentUrl.toString();
+                    return;
+                }
+            }
+
+            // Update row numbers for remaining items
+            tableBodyRows.forEach((row, index) => {
+                const numberCell = row.querySelector('td:first-child');
+                if (numberCell) {
+                    const baseNumber = ({{ $users->currentPage() }} - 1) * {{ $users->perPage() }};
+                    numberCell.textContent = baseNumber + index + 1;
+                }
+            });
+
+            if (currentShowing === 0) {
+                // Show empty state
+                const tbody = document.querySelector('#usersTableBody');
+                tbody.innerHTML = `
+                    <tr class="empty-row">
+                        <td colspan="5" style="text-align: center; padding: 40px; color: var(--gray-400);">
+                            <i class="fas fa-users" style="font-size: 2rem; margin-bottom: 8px; opacity: 0.5;"></i>
+                            <p>Tidak ada siswa yang ditemukan</p>
+                        </td>
+                    </tr>
+                `;
             }
         }
 
         function exportUsers() {
-            // Get current filter parameters
+            // Get current filter parameters including pagination
             const params = new URLSearchParams(window.location.search);
             params.append('export', 'csv');
+
+            // Remove page parameter for export (export all filtered data)
+            params.delete('page');
 
             // Create download link with current filters
             const exportUrl = '{{ route("admin.users") }}?' + params.toString();

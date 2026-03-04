@@ -25,6 +25,7 @@ class User extends Authenticatable
         'jurusan',
         'nomer_hp',
         'role',
+        'status',
     ];
 
     /**
