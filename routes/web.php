@@ -15,6 +15,8 @@ Route::middleware('guest')->group(function () {
     Route::post('/register',[AuthController::class, 'register']);
     Route::get('/register/admin', [AuthController::class, 'showRegisterAdmin'])->name('register.admin');
     Route::post('/register/admin', [AuthController::class, 'registerAdmin'])->name('register.admin.store');
+    Route::get('/register/penjual', [AuthController::class, 'showRegisterPenjual'])->name('register.penjual');
+    Route::post('/register/penjual', [AuthController::class, 'registerPenjual'])->name('register.penjual.store');
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
@@ -24,4 +26,5 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [AuthController::class, 'dashboard'])->name('dashboard');
     Route::get('/user/dashboard', [AuthController::class, 'userDashboard'])->name('user.dashboard');
     Route::get('/admin/dashboard', [AuthController::class, 'adminDashboard'])->name('admin.dashboard');
+    Route::get('/penjual/dashboard', [AuthController::class, 'penjualDashboard'])->name('penjual.dashboard');
 });

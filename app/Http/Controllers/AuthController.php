@@ -34,6 +34,8 @@ class AuthController extends Controller
             // Redirect berdasarkan role
             if (Auth::user()->role === 'admin') {
                 return redirect()->route('admin.dashboard');
+            } elseif (Auth::user()->role === 'penjual') {
+                return redirect()->route('penjual.dashboard');
             } else {
                 return redirect()->route('user.dashboard');
             }
@@ -142,6 +144,8 @@ class AuthController extends Controller
     {
         if (Auth::user()->role === 'admin') {
             return redirect()->route('admin.dashboard');
+        } elseif (Auth::user()->role === 'penjual') {
+            return redirect()->route('penjual.dashboard');
         } else {
             return redirect()->route('user.dashboard');
         }
@@ -171,6 +175,61 @@ class AuthController extends Controller
         }
 
         return view('admin.dashboard');
+    }
+
+    /**
+     * Tampilkan halaman daftar penjual.
+     */
+    public function showRegisterPenjual()
+    {
+        return view('auth.register-penjual');
+    }
+
+    /**
+     * Proses pendaftaran penjual.
+     */
+    public function registerPenjual(Request $request)
+    {
+        $request->validate([
+            'name'     => ['required', 'string', 'max:255'],
+            'email'    => ['required', 'string', 'email', 'max:255', 'unique:users'],
+            'nomer_hp' => ['nullable', 'string', 'max:15'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ], [
+            'name.required'      => 'Nama lengkap wajib diisi.',
+            'email.required'     => 'Email wajib diisi.',
+            'email.email'        => 'Format email tidak valid.',
+            'email.unique'       => 'Email sudah terdaftar.',
+            'nomer_hp.max'       => 'Nomor HP maksimal 15 karakter.',
+            'password.required'  => 'Password wajib diisi.',
+            'password.min'       => 'Password minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
+        ]);
+
+        $user = User::create([
+            'name'     => $request->name,
+            'email'    => $request->email,
+            'nomer_hp' => $request->nomer_hp,
+            'role'     => 'penjual',
+            'password' => Hash::make($request->password),
+        ]);
+
+        Auth::login($user);
+
+        return redirect()->route('penjual.dashboard')->with('success', 'Pendaftaran penjual berhasil! Selamat datang di E-Kanteen.');
+    }
+
+    /**
+     * Dashboard untuk penjual.
+     */
+    public function penjualDashboard()
+    {
+        // Check if user is actually a penjual
+        if (Auth::user()->role !== 'penjual') {
+            return redirect()->route('dashboard');
+        }
+
+        return view('penjual.dashboard');
     }
     /**
      * Logout.

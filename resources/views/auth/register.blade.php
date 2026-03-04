@@ -487,7 +487,6 @@
 
             <div class="form-footer">
                 Sudah punya akun? <a href="{{ route('login') }}">Masuk di sini</a><br>
-                <a href="{{ route('register.admin') }}">Daftar sebagai Penjual/Admin</a>
             </div>
         </div>
     </div>

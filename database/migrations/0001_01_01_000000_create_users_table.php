@@ -27,7 +27,7 @@ return new class extends Migration
                 'Akutansi'
             ])->nullable();
             $table->string('nomer_hp', 15)->nullable();
-            $table->enum('role', ['admin', 'user'])->default('user');
+            $table->enum('role', ['admin', 'user', 'penjual'])->default('user');
             $table->rememberToken();
             $table->timestamps();
         });

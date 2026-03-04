@@ -10,6 +10,8 @@
             // Redirect authenticated users to their dashboard
             @if(Auth::user()->role === 'admin')
                 window.location.href = "{{ route('admin.dashboard') }}";
+            @elseif(Auth::user()->role === 'penjual')
+                window.location.href = "{{ route('penjual.dashboard') }}";
             @else
                 window.location.href = "{{ route('user.dashboard') }}";
             @endif
