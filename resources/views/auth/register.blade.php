@@ -227,6 +227,14 @@
         .form-input.is-invalid {
             border-color: #DC2626;
         }
+        select.form-input {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%239CA3AF' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 16px center;
+            background-repeat: no-repeat;
+            background-size: 16px;
+        }
         .input-error {
             font-size: 0.8rem;
             color: #DC2626;
@@ -331,9 +339,9 @@
                 <div class="brand-logo">
                     <span class="e-">E-</span><span class="kanteen">Kanteen</span>
                 </div>
-                <h2 class="brand-tagline">Buat Akun<br>Baru Kamu! <i class="fa-solid fa-rocket"></i></h2>
+                <h2 class="brand-tagline">Daftar Sebagai<br>Pembeli! <i class="fa-solid fa-shopping-cart"></i></h2>
                 <p class="brand-desc">
-                    Daftar sekarang dan mulai pesan makanan favoritmu di kantin sekolah dengan mudah dan cepat.
+                    Daftar sebagai pembeli dan mulai pesan makanan favoritmu di kantin sekolah dengan mudah dan cepat.
                 </p>
                 <div class="brand-features">
                     <div class="brand-feature">
@@ -355,8 +363,8 @@
         {{-- Right Form --}}
         <div class="auth-form-panel">
             <div class="form-header">
-                <h1>Daftar</h1>
-                <p>Buat akun E-Kanteen baru</p>
+                <h1>Daftar Pembeli</h1>
+                <p>Buat akun pembeli E-Kanteen</p>
             </div>
 
             @if($errors->any())
@@ -397,6 +405,60 @@
 
                 <div class="form-row">
                     <div class="form-group">
+                        <label for="kelas">Kelas</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <i class="fa-solid fa-graduation-cap"></i>
+                            </span>
+                            <select id="kelas" name="kelas" class="form-input @error('kelas') is-invalid @enderror" required>
+                                <option value="">Pilih Kelas</option>
+                                <option value="10" {{ old('kelas') == '10' ? 'selected' : '' }}>10</option>
+                                <option value="11" {{ old('kelas') == '11' ? 'selected' : '' }}>11</option>
+                                <option value="12" {{ old('kelas') == '12' ? 'selected' : '' }}>12</option>
+                            </select>
+                        </div>
+                        @error('kelas')
+                            <p class="input-error">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="form-group">
+                        <label for="nomer_hp">Nomor HP</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <i class="fa-solid fa-phone"></i>
+                            </span>
+                            <input id="nomer_hp" name="nomer_hp" type="tel" class="form-input @error('nomer_hp') is-invalid @enderror" placeholder="08xxxxxxxxxx" value="{{ old('nomer_hp') }}">
+                        </div>
+                        @error('nomer_hp')
+                            <p class="input-error">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="jurusan">Jurusan</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">
+                            <i class="fa-solid fa-building-columns"></i>
+                        </span>
+                        <select id="jurusan" name="jurusan" class="form-input @error('jurusan') is-invalid @enderror" required>
+                            <option value="">Pilih Jurusan</option>
+                            <option value="Rekayasa Perangkat Lunak" {{ old('jurusan') == 'Rekayasa Perangkat Lunak' ? 'selected' : '' }}>Rekayasa Perangkat Lunak</option>
+                            <option value="Manjemen Perkantoran" {{ old('jurusan') == 'Manjemen Perkantoran' ? 'selected' : '' }}>Manjemen Perkantoran</option>
+                            <option value="Desain Komunikasi Visual 1" {{ old('jurusan') == 'Desain Komunikasi Visual 1' ? 'selected' : '' }}>Desain Komunikasi Visual 1</option>
+                            <option value="Desain Komunikasi Visual 2" {{ old('jurusan') == 'Desain Komunikasi Visual 2' ? 'selected' : '' }}>Desain Komunikasi Visual 2</option>
+                            <option value="Bisnis Retail" {{ old('jurusan') == 'Bisnis Retail' ? 'selected' : '' }}>Bisnis Retail</option>
+                            <option value="Akutansi" {{ old('jurusan') == 'Akutansi' ? 'selected' : '' }}>Akutansi</option>
+                        </select>
+                    </div>
+                    @error('jurusan')
+                        <p class="input-error">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
                         <label for="password">Password</label>
                         <div class="input-wrapper">
                             <span class="input-icon">
@@ -424,7 +486,8 @@
             </form>
 
             <div class="form-footer">
-                Sudah punya akun? <a href="{{ route('login') }}">Masuk di sini</a>
+                Sudah punya akun? <a href="{{ route('login') }}">Masuk di sini</a><br>
+                <a href="{{ route('register.admin') }}">Daftar sebagai Penjual/Admin</a>
             </div>
         </div>
     </div>

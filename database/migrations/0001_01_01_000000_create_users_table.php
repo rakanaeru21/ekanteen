@@ -17,6 +17,17 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            $table->enum('kelas', ['10', '11', '12'])->nullable();
+            $table->enum('jurusan', [
+                'Rekayasa Perangkat Lunak',
+                'Manjemen Perkantoran',
+                'Desain Komunikasi Visual 1',
+                'Desain Komunikasi Visual 2',
+                'Bisnis Retail',
+                'Akutansi'
+            ])->nullable();
+            $table->string('nomer_hp', 15)->nullable();
+            $table->enum('role', ['admin', 'user'])->default('user');
             $table->rememberToken();
             $table->timestamps();
         });
