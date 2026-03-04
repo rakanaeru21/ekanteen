@@ -28,3 +28,13 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/admin/dashboard', [AuthController::class, 'adminDashboard'])->name('admin.dashboard');
     Route::get('/penjual/dashboard', [AuthController::class, 'penjualDashboard'])->name('penjual.dashboard');
 });
+
+// Admin Management Routes (hanya untuk admin)
+Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
+    Route::get('/users', function () {
+        return view('admin.users');
+    })->name('admin.users');
+    Route::get('/sellers', function () {
+        return view('admin.sellers');
+    })->name('admin.sellers');
+});

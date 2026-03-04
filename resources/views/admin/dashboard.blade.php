@@ -628,7 +628,7 @@
     <!-- ==================== SIDEBAR ==================== -->
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-header">
-            <a href="#" class="sidebar-logo">
+            <a href="{{ route('admin.dashboard') }}" class="sidebar-logo">
                 <i class="fas fa-utensils"></i>
                 <span class="e-">e-</span><span class="kanteen">kanteen</span><span style="color: var(--gray-400); font-weight: 400; margin-left: 4px;"></span>
             </a>
@@ -637,7 +637,7 @@
         <nav class="sidebar-menu">
             <div class="menu-section">
                 <div class="menu-label">Menu Utama</div>
-                <a href="#" class="menu-item active">
+                <a href="{{ route('admin.dashboard') }}" class="menu-item active">
                     <i class="fas fa-home"></i>
                     <span>Dashboard</span>
                 </a>
@@ -649,12 +649,12 @@
 
             <div class="menu-section">
                 <div class="menu-label">Manajemen</div>
-                <a href="#" class="menu-item">
+                <a href="{{ route('admin.users') }}" class="menu-item">
                     <i class="fas fa-users"></i>
                     <span>Kelola Pengguna</span>
                     <span class="menu-badge">{{ \App\Models\User::where('role', 'user')->count() }}</span>
                 </a>
-                <a href="#" class="menu-item">
+                <a href="{{ route('admin.sellers') }}" class="menu-item">
                     <i class="fas fa-store"></i>
                     <span>Kelola Penjual</span>
                     <span class="menu-badge">{{ \App\Models\User::where('role', 'penjual')->count() }}</span>
@@ -816,11 +816,11 @@
                 </div>
                 <div class="widget-content">
                     <div class="quick-actions">
-                        <a href="#" class="action-item">
+                        <a href="{{ route('admin.users') }}" class="action-item">
                             <i class="fas fa-users-cog"></i>
                             <span>Kelola Pengguna</span>
                         </a>
-                        <a href="#" class="action-item">
+                        <a href="{{ route('admin.sellers') }}" class="action-item">
                             <i class="fas fa-store-alt"></i>
                             <span>Kelola Penjual</span>
                         </a>
@@ -909,17 +909,21 @@
             // Menu item click handlers
             document.querySelectorAll('.menu-item').forEach(item => {
                 item.addEventListener('click', function(e) {
-                    e.preventDefault();
+                    // Only prevent default for menu items without proper routes (href="#" or no href)
+                    const href = this.getAttribute('href');
+                    if (!href || href === '#') {
+                        e.preventDefault();
 
-                    // Remove active class from all items
-                    document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
-                    // Add active class to clicked item
-                    this.classList.add('active');
+                        // Remove active class from all items
+                        document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+                        // Add active class to clicked item
+                        this.classList.add('active');
 
-                    // Update page title
-                    const pageTitle = document.querySelector('.page-title');
-                    const itemText = this.querySelector('span').textContent;
-                    if (pageTitle) pageTitle.textContent = itemText;
+                        // Update page title
+                        const pageTitle = document.querySelector('.page-title');
+                        const itemText = this.querySelector('span').textContent;
+                        if (pageTitle) pageTitle.textContent = itemText;
+                    }
 
                     // Close sidebar on mobile after selection
                     if (window.innerWidth <= 1024) {
@@ -942,7 +946,12 @@
             // Simple hover effects for action items
             document.querySelectorAll('.action-item').forEach(item => {
                 item.addEventListener('click', function(e) {
-                    e.preventDefault();
+                    // Only prevent default for action items without proper routes
+                    const href = this.getAttribute('href');
+                    if (!href || href === '#') {
+                        e.preventDefault();
+                    }
+
                     // Add simple click feedback
                     this.style.transform = 'scale(0.98)';
                     setTimeout(() => {
