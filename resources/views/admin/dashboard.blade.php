@@ -83,7 +83,10 @@
 
         /* ========== HEADER / NAVBAR ========== */
         .header {
-            position: fixed; top: 0; left: 0; right: 0;
+            position: fixed;
+            top: 0;
+            left: 280px;
+            right: 0;
             z-index: 1000;
             background: rgba(255,255,255,0.97);
             backdrop-filter: blur(12px);
@@ -91,22 +94,19 @@
             animation: slideInFromTop 0.6s ease-out;
         }
         .nav {
-            display: flex; align-items: center; justify-content: space-between;
-            height: 72px;
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 24px;
-        }
-        .logo {
-            font-family: 'Poppins', sans-serif;
-            font-size: 1.6rem; font-weight: 700;
             display: flex;
             align-items: center;
-            gap: 8px;
+            justify-content: flex-end;
+            height: 72px;
+            padding: 0 32px;
         }
-        .logo .e- { color: var(--black); }
-        .logo .kanteen { color: var(--orange); }
-        .logo i { font-size: 1.75rem; color: var(--orange); }
+        .page-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--black);
+            margin-right: auto;
+        }
 
         .header-right {
             display: flex;
@@ -164,276 +164,317 @@
             border-color: var(--gray-400);
         }
 
-        /* ========== MAIN CONTENT ========== */
-        .main-content {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 130px 24px 80px;
-            min-height: 100vh;
-        }
-
-        /* ========== HERO SECTION ========== */
-        .hero-section {
+        /* ========== SIDEBAR ========== */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 280px;
+            height: 100vh;
             background: var(--white);
-            padding: 60px 0;
-            border-radius: 0;
-            margin-bottom: 60px;
-            position: relative;
-            overflow: hidden;
+            border-right: 1px solid var(--gray-100);
+            z-index: 999;
+            transition: all 0.3s ease;
+            overflow-y: auto;
         }
-        /* Subtle orange glow like landing page */
-        .hero-section::after {
-            content: '';
-            position: absolute;
-            width: 600px;
-            height: 600px;
-            background: radial-gradient(circle, rgba(255,107,0,0.08) 0%, transparent 70%);
-            top: -100px;
-            right: -150px;
-            border-radius: 50%;
-            pointer-events: none;
+        .sidebar-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--gray-100);
         }
-        .hero-content {
-            position: relative;
-            z-index: 1;
+        .sidebar-logo {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
             display: flex;
             align-items: center;
-            gap: 60px;
-        }
-        .hero-text {
-            flex: 1;
-            min-width: 0;
-        }
-        .hero-visual {
-            flex: 0 0 120px;
-            position: relative;
-        }
-
-        /* Badge like landing page */
-        .badge {
-            display: inline-flex;
-            align-items: center;
             gap: 8px;
-            padding: 8px 18px;
-            border: 1px solid var(--gray-200);
-            border-radius: 50px;
-            font-size: 0.78rem;
+        }
+        .sidebar-logo .e- { color: var(--black); }
+        .sidebar-logo .kanteen { color: var(--orange); }
+        .sidebar-logo i { font-size: 1.5rem; color: var(--orange); }
+
+        .sidebar-menu {
+            padding: 16px 0;
+        }
+        .menu-section {
+            margin-bottom: 32px;
+        }
+        .menu-label {
+            padding: 0 24px 8px;
+            font-size: 0.75rem;
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 0.5px;
-            color: var(--gray-700);
-            background: var(--white);
-            margin-bottom: 28px;
+            color: var(--gray-400);
         }
-        .badge-dot {
-            width: 8px;
-            height: 8px;
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 24px;
+            color: var(--gray-600);
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .menu-item:hover {
+            background: var(--orange-light);
+            color: var(--orange);
+        }
+        .menu-item.active {
+            background: var(--orange-light);
+            color: var(--orange);
+            border-right: 3px solid var(--orange);
+        }
+        .menu-item i {
+            width: 20px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+        .menu-badge {
+            margin-left: auto;
             background: var(--orange);
-            border-radius: 50%;
-            display: inline-block;
+            color: var(--white);
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 10px;
+            min-width: 18px;
+            text-align: center;
         }
 
-        .hero-title {
-            font-family: 'Poppins', sans-serif;
-            font-size: 4rem;
-            font-weight: 800;
-            line-height: 1.08;
-            color: var(--black);
-            margin-bottom: 24px;
+        /* ========== MAIN CONTENT ========== */
+        .main-content {
+            margin-left: 280px;
+            padding: 100px 32px 80px;
+            min-height: 100vh;
+            max-width: none;
         }
-        .hero-title .highlight {
-            color: var(--orange);
-            position: relative;
-            display: inline-block;
-        }
-        .hero-title .highlight::after {
-            content: '';
-            position: absolute;
-            left: 0;
-            bottom: 2px;
-            width: 100%;
-            height: 6px;
-            background: var(--orange);
-            border-radius: 3px;
-            opacity: 0.3;
-        }
-        .hero-subtitle {
-            font-size: 1.1rem;
-            color: var(--gray-500);
-            line-height: 1.75;
-            max-width: 500px;
+
+        /* ========== PAGE HEADER ========== */
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 0;
+            border-bottom: 1px solid var(--gray-200);
             margin-bottom: 32px;
         }
-        .hero-decoration {
-            text-align: center;
-            font-size: 4rem;
-            opacity: 0.3;
-            animation: floatUp 3s ease-in-out infinite;
+        .page-header-content h1.page-title-main {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--black);
+            margin: 0 0 4px 0;
+        }
+        .page-subtitle {
+            color: var(--gray-500);
+            font-size: 0.95rem;
+            margin: 0;
+        }
+        .date-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--gray-500);
+            font-size: 0.9rem;
+        }
+        .date-info i {
             color: var(--orange);
         }
 
         /* ========== STATS SECTION ========== */
-        .section {
-            padding: 100px 0;
-            margin-bottom: 0;
+        .stats-section {
+            margin-bottom: 32px;
         }
-        .section:first-of-type {
-            padding-top: 0;
-        }
-        .section-label {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: var(--orange);
-            margin-bottom: 12px;
-        }
-        .section-title {
-            font-family: 'Poppins', sans-serif;
-            font-size: 2.6rem;
-            font-weight: 800;
-            color: var(--black);
-            line-height: 1.15;
-            margin-bottom: 16px;
-        }
-        .section-desc {
-            font-size: 1.05rem;
-            color: var(--gray-500);
-            max-width: 550px;
-            margin-bottom: 50px;
-        }
-
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 24px;
-            margin-bottom: 0;
+            gap: 20px;
         }
         .stat-card {
             background: var(--white);
-            border-radius: 20px;
-            padding: 32px 28px;
+            padding: 24px;
+            border-radius: 12px;
             border: 1px solid var(--gray-100);
-            transition: all 0.3s;
-            text-align: center;
+            transition: all 0.2s ease;
         }
         .stat-card:hover {
-            transform: translateY(-6px);
-            box-shadow: 0 16px 40px rgba(0,0,0,0.08);
-            border-color: var(--orange);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .stat-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 16px;
         }
         .stat-icon {
-            width: 56px;
-            height: 56px;
-            background: var(--orange-light);
-            border-radius: 16px;
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.5rem;
-            margin: 0 auto 20px;
-            color: var(--orange);
+            font-size: 1.2rem;
         }
-        .stat-info h3 {
-            font-family: 'Poppins', sans-serif;
-            font-size: 2rem;
+        .stat-icon.users { background: var(--blue-light); color: var(--blue); }
+        .stat-icon.sellers { background: var(--purple-light); color: var(--purple); }
+        .stat-icon.orders { background: var(--green-light); color: var(--green); }
+        .stat-icon.revenue { background: var(--orange-light); color: var(--orange); }
+
+        .stat-trend {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .stat-trend.positive { color: var(--green); }
+        .stat-trend.negative { color: var(--red); }
+        .stat-trend.neutral { color: var(--gray-400); }
+
+        .stat-content h3 {
+            font-size: 1.8rem;
             font-weight: 700;
-            margin-bottom: 8px;
             color: var(--black);
+            margin-bottom: 4px;
         }
-        .stat-info p {
-            color: var(--gray-500);
-            font-size: 0.92rem;
-            line-height: 1.65;
+        .stat-content p {
+            color: var(--gray-600);
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+        }
+        .stat-meta {
+            color: var(--gray-400);
+            font-size: 0.8rem;
         }
 
-        /* ========== ACTION CARDS ========== */
-        .action-grid {
+        /* ========== CONTENT GRID ========== */
+        .content-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: 1fr 1fr;
             gap: 24px;
-            margin-bottom: 0;
-        }
-        .action-card {
-            background: var(--white);
-            border-radius: 20px;
-            padding: 32px 28px;
-            border: 1px solid var(--gray-100);
-            transition: all 0.3s;
-            cursor: pointer;
-        }
-        .action-card:hover {
-            transform: translateY(-6px);
-            box-shadow: 0 16px 40px rgba(0,0,0,0.08);
-            border-color: var(--orange);
-        }
-        .action-card-icon {
-            width: 56px;
-            height: 56px;
-            background: var(--orange-light);
-            border-radius: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-            margin-bottom: 20px;
-            color: var(--orange);
-        }
-        .action-card h3 {
-            font-size: 1.15rem;
-            font-weight: 700;
-            color: var(--black);
-            margin-bottom: 8px;
-        }
-        .action-card p {
-            font-size: 0.92rem;
-            color: var(--gray-500);
-            line-height: 1.65;
         }
 
-        /* ========== RECENT ACTIVITY ========== */
-        .recent-activity {
+        /* ========== WIDGET ========== */
+        .widget {
             background: var(--white);
-            padding: 32px;
-            border-radius: 20px;
+            border-radius: 12px;
             border: 1px solid var(--gray-100);
-            transition: all 0.3s;
+            overflow: hidden;
         }
-        .recent-activity:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 12px 32px rgba(0,0,0,0.06);
+        .widget-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--gray-100);
+        }
+        .widget-header h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--black);
+            margin-bottom: 4px;
+        }
+        .widget-header p {
+            color: var(--gray-500);
+            font-size: 0.85rem;
+            margin: 0;
+        }
+        .widget-content {
+            padding: 20px 24px;
+        }
+
+        /* ========== QUICK ACTIONS ========== */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        .action-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            color: var(--gray-700);
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+        .action-item:hover {
+            background: var(--gray-50);
+            border-color: var(--orange);
+            color: var(--orange);
+        }
+        .action-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* ========== ACTIVITY LIST ========== */
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
         }
         .activity-item {
             display: flex;
             align-items: center;
             gap: 12px;
             padding: 12px 0;
-            border-bottom: 1px solid var(--gray-100);
         }
-        .activity-item:last-child { border-bottom: none; }
-        .activity-icon {
-            width: 32px;
-            height: 32px;
+        .activity-avatar {
+            width: 40px;
+            height: 40px;
             border-radius: 8px;
+            background: var(--gray-200);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 14px;
-            color: var(--white);
+            font-weight: 600;
+            color: var(--gray-600);
+            font-size: 0.9rem;
         }
-        .activity-icon.new-user { background: var(--blue); }
-        .activity-icon.new-order { background: var(--green); }
-        .activity-icon.new-seller { background: var(--purple); }
-        .activity-text {
+        .activity-details {
             flex: 1;
-            font-size: 14px;
+        }
+        .activity-text {
+            font-size: 0.9rem;
+            color: var(--gray-700);
+            line-height: 1.4;
         }
         .activity-time {
-            font-size: 12px;
+            font-size: 0.8rem;
             color: var(--gray-400);
+            margin-top: 2px;
+        }
+        .activity-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .badge-blue { background: var(--blue-light); color: var(--blue); }
+        .badge-purple { background: var(--purple-light); color: var(--purple); }
+        .badge-orange { background: var(--orange-light); color: var(--orange); }
+
+        .empty-state {
+            text-align: center;
+            padding: 32px 16px;
+            color: var(--gray-400);
+        }
+        .empty-state i {
+            font-size: 2rem;
+            margin-bottom: 8px;
+            opacity: 0.5;
+        }
+        .empty-state p {
+            margin: 0;
+            font-size: 0.9rem;
         }
 
         /* ========== SCROLL ANIMATIONS ========== */
@@ -515,6 +556,40 @@
                 margin-right: auto;
             }
         }
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 110px 16px 50px;
+            }
+            .header {
+                left: 0;
+            }
+            .nav::before {
+                content: '';
+                width: 24px;
+                height: 24px;
+                background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23374151'%3e%3cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M4 6h16M4 12h16M4 18h16'%3e%3c/path%3e%3c/svg%3e");
+                cursor: pointer;
+                margin-right: 16px;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+        }
         @media (max-width: 768px) {
             .nav {
                 padding: 0 16px;
@@ -522,22 +597,12 @@
             .main-content {
                 padding: 110px 16px 50px;
             }
-            .hero-section {
-                padding: 50px 0;
-                margin-bottom: 50px;
-            }
-            .hero-title {
-                font-size: 2.8rem;
-            }
-            .stats-grid,
-            .action-grid {
+            .stats-grid {
                 grid-template-columns: 1fr;
+                gap: 16px;
             }
-            .section {
-                padding: 50px 0;
-            }
-            .section-title {
-                font-size: 2rem;
+            .quick-actions {
+                grid-template-columns: 1fr;
             }
             .user-meta {
                 display: none;
@@ -560,14 +625,77 @@
     </style>
 </head>
 <body>
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="#" class="sidebar-logo">
+                <i class="fas fa-utensils"></i>
+                <span class="e-">e-</span><span class="kanteen">kanteen</span><span style="color: var(--gray-400); font-weight: 400; margin-left: 4px;"></span>
+            </a>
+        </div>
+
+        <nav class="sidebar-menu">
+            <div class="menu-section">
+                <div class="menu-label">Menu Utama</div>
+                <a href="#" class="menu-item active">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="menu-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Analitik</span>
+                </a>
+            </div>
+
+            <div class="menu-section">
+                <div class="menu-label">Manajemen</div>
+                <a href="#" class="menu-item">
+                    <i class="fas fa-users"></i>
+                    <span>Kelola Pengguna</span>
+                    <span class="menu-badge">{{ \App\Models\User::where('role', 'user')->count() }}</span>
+                </a>
+                <a href="#" class="menu-item">
+                    <i class="fas fa-store"></i>
+                    <span>Kelola Penjual</span>
+                    <span class="menu-badge">{{ \App\Models\User::where('role', 'penjual')->count() }}</span>
+                </a>
+                <a href="#" class="menu-item">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>Kelola Pesanan</span>
+                </a>
+                <a href="#" class="menu-item">
+                    <i class="fas fa-box"></i>
+                    <span>Kelola Produk</span>
+                </a>
+            </div>
+
+            <div class="menu-section">
+                <div class="menu-label">Sistem</div>
+                <a href="#" class="menu-item">
+                    <i class="fas fa-file-alt"></i>
+                    <span>Laporan</span>
+                </a>
+                <a href="#" class="menu-item">
+                    <i class="fas fa-bell"></i>
+                    <span>Notifikasi</span>
+                    <span class="menu-badge">3</span>
+                </a>
+                <a href="#" class="menu-item">
+                    <i class="fas fa-cog"></i>
+                    <span>Pengaturan</span>
+                </a>
+                <a href="#" class="menu-item">
+                    <i class="fas fa-question-circle"></i>
+                    <span>Bantuan</span>
+                </a>
+            </div>
+        </nav>
+    </aside>
+
     <!-- ==================== HEADER ==================== -->
     <header class="header">
         <nav class="nav">
-            <a href="#" class="logo">
-                {{-- <i class="fas fa-utensils"></i> --}}
-                <span class="e-">e-</span><span class="kanteen">kanteen</span>
-                <span style="color: var(--gray-400); font-weight: 500; margin-left: 8px;">admin</span>
-            </a>
+            <div class="page-title">Dashboard Admin</div>
             <div class="header-right">
                 <div class="user-info">
                     <div class="user-avatar">
@@ -591,282 +719,257 @@
 
     <!-- ==================== MAIN CONTENT ==================== -->
     <main class="main-content">
-        <!-- Hero Section -->
-        <section class="hero-section">
-            <div class="hero-content">
-                <!-- Left: Text -->
-                <div class="hero-text">
-                    <div class="badge anim-fade-up delay-1">
-                        <span class="badge-dot"></span>
-                        DASHBOARD ADMIN
-                    </div>
-
-                    <h1 class="hero-title anim-fade-up delay-2">
-                        Selamat datang<br>
-                        <span class="highlight">{{ Auth::user()->name }}!</span>
-                    </h1>
-
-                    <p class="hero-subtitle anim-fade-up delay-3">
-                        Kelola sistem E-Kanteen dengan mudah dan efisien. Dashboard admin memberikan kontrol penuh atas platform.
-                    </p>
-                </div>
-
-                <!-- Right: Icon -->
-                <div class="hero-visual">
-                    <div class="hero-decoration">
-                        <i class="fas fa-crown"></i>
-                    </div>
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="page-header-content">
+                <h1 class="page-title-main">Dashboard Admin</h1>
+                <p class="page-subtitle">Selamat datang, {{ Auth::user()->name }}! Kelola sistem E-Kanteen dari dashboard ini.</p>
+            </div>
+            <div class="page-header-actions">
+                <div class="date-info">
+                    <i class="fas fa-calendar"></i>
+                    <span>{{ now()->format('d F Y') }}</span>
                 </div>
             </div>
-        </section>
+        </div>
 
-        <!-- Statistics Section -->
-        <section class="section" style="background: var(--gray-50);">
-            <div style="text-align: center;">
-                <div class="section-label reveal">
-                    <i class="fas fa-chart-bar"></i>
-                    STATISTIK PLATFORM
-                </div>
-                <h2 class="section-title reveal">Ringkasan Data Sistem</h2>
-                <p class="section-desc reveal" style="margin-left: auto; margin-right: auto;">
-                    Pantau kinerja platform dan aktivitas pengguna secara real-time.
-                </p>
-            </div>
-
+        <!-- Statistics Overview -->
+        <div class="stats-section">
             <div class="stats-grid">
-                <div class="stat-card reveal">
-                    <div class="stat-icon users">
-                        <i class="fas fa-users"></i>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon users">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-trend positive">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>12%</span>
+                        </div>
                     </div>
-                    <h3>{{ \App\Models\User::where('role', 'user')->count() }}</h3>
-                    <p>Total Pengguna</p>
+                    <div class="stat-content">
+                        <h3>{{ \App\Models\User::where('role', 'user')->count() }}</h3>
+                        <p>Total Pengguna</p>
+                        <small class="stat-meta">Terdaftar bulan ini</small>
+                    </div>
                 </div>
-                <div class="stat-card reveal">
-                    <div class="stat-icon sellers">
-                        <i class="fas fa-store"></i>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon sellers">
+                            <i class="fas fa-store"></i>
+                        </div>
+                        <div class="stat-trend positive">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>8%</span>
+                        </div>
                     </div>
-                    <h3>{{ \App\Models\User::where('role', 'penjual')->count() }}</h3>
-                    <p>Total Penjual</p>
+                    <div class="stat-content">
+                        <h3>{{ \App\Models\User::where('role', 'penjual')->count() }}</h3>
+                        <p>Total Penjual</p>
+                        <small class="stat-meta">Aktif bulan ini</small>
+                    </div>
                 </div>
-                <div class="stat-card reveal">
-                    <div class="stat-icon orders">
-                        <i class="fas fa-shopping-cart"></i>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon orders">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <div class="stat-trend neutral">
+                            <i class="fas fa-minus"></i>
+                            <span>0%</span>
+                        </div>
                     </div>
-                    <h3>0</h3>
-                    <p>Pesanan Hari Ini</p>
+                    <div class="stat-content">
+                        <h3>0</h3>
+                        <p>Pesanan Hari Ini</p>
+                        <small class="stat-meta">Belum ada pesanan</small>
+                    </div>
                 </div>
-                <div class="stat-card reveal">
-                    <div class="stat-icon revenue">
-                        <i class="fas fa-chart-line"></i>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon revenue">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="stat-trend neutral">
+                            <i class="fas fa-minus"></i>
+                            <span>0%</span>
+                        </div>
                     </div>
-                    <h3>Rp 0</h3>
-                    <p>Pendapatan Hari Ini</p>
+                    <div class="stat-content">
+                        <h3>Rp 0</h3>
+                        <p>Pendapatan Hari Ini</p>
+                        <small class="stat-meta">Belum ada transaksi</small>
+                    </div>
                 </div>
             </div>
-        </section>
+        </div>
 
-        <!-- Action Section -->
-        <section class="section">
-            <div style="text-align: center;">
-                <div class="section-label reveal">
-                    <i class="fas fa-cogs"></i>
-                    MENU ADMINISTRASI
+        <!-- Main Content Grid -->
+        <div class="content-grid">
+            <!-- Quick Actions -->
+            <div class="widget">
+                <div class="widget-header">
+                    <h3>Aksi Cepat</h3>
+                    <p>Akses fitur utama dengan cepat</p>
                 </div>
-                <h2 class="section-title reveal">Kelola Sistem dengan Mudah</h2>
-                <p class="section-desc reveal" style="margin-left: auto; margin-right: auto;">
-                    Akses semua fitur administrasi untuk mengelola pengguna, penjual, dan pengaturan platform.
-                </p>
+                <div class="widget-content">
+                    <div class="quick-actions">
+                        <a href="#" class="action-item">
+                            <i class="fas fa-users-cog"></i>
+                            <span>Kelola Pengguna</span>
+                        </a>
+                        <a href="#" class="action-item">
+                            <i class="fas fa-store-alt"></i>
+                            <span>Kelola Penjual</span>
+                        </a>
+                        <a href="#" class="action-item">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span>Kelola Pesanan</span>
+                        </a>
+                        <a href="#" class="action-item">
+                            <i class="fas fa-box"></i>
+                            <span>Kelola Produk</span>
+                        </a>
+                        <a href="#" class="action-item">
+                            <i class="fas fa-file-alt"></i>
+                            <span>Laporan</span>
+                        </a>
+                        <a href="#" class="action-item">
+                            <i class="fas fa-cog"></i>
+                            <span>Pengaturan</span>
+                        </a>
+                    </div>
+                </div>
             </div>
 
-            <div class="action-grid">
-                <div class="action-card reveal" onclick="location.href='#'">
-                    <div class="action-card-icon manage-users">
-                        <i class="fas fa-users-cog"></i>
-                    </div>
-                    <h3>Kelola Pengguna</h3>
-                    <p>Lihat, edit, dan kelola semua pengguna yang terdaftar di sistem E-Kanteen. Atur hak akses dan monitor aktivitas.</p>
+            <!-- Recent Activities -->
+            <div class="widget">
+                <div class="widget-header">
+                    <h3>Aktivitas Terbaru</h3>
+                    <p>Log aktivitas pengguna terbaru</p>
                 </div>
-                <div class="action-card reveal" onclick="location.href='#'">
-                    <div class="action-card-icon manage-sellers">
-                        <i class="fas fa-store-alt"></i>
+                <div class="widget-content">
+                    <div class="activity-list">
+                        @php
+                            $recentUsers = \App\Models\User::latest()->take(5)->get();
+                        @endphp
+
+                        @forelse($recentUsers as $user)
+                        <div class="activity-item">
+                            <div class="activity-avatar">
+                                {{ strtoupper(substr($user->name, 0, 1)) }}
+                            </div>
+                            <div class="activity-details">
+                                <div class="activity-text">
+                                    <strong>{{ $user->name }}</strong>
+                                    @if($user->role == 'user')
+                                        mendaftar sebagai pengguna
+                                    @elseif($user->role == 'penjual')
+                                        mendaftar sebagai penjual
+                                    @else
+                                        mendaftar sebagai admin
+                                    @endif
+                                </div>
+                                <div class="activity-time">
+                                    {{ $user->created_at->diffForHumans() }}
+                                </div>
+                            </div>
+                            <div class="activity-badge {{ $user->role == 'user' ? 'badge-blue' : ($user->role == 'penjual' ? 'badge-purple' : 'badge-orange') }}">
+                                {{ ucfirst($user->role) }}
+                            </div>
+                        </div>
+                        @empty
+                        <div class="empty-state">
+                            <i class="fas fa-info-circle"></i>
+                            <p>Belum ada aktivitas terbaru</p>
+                        </div>
+                        @endforelse
                     </div>
-                    <h3>Kelola Penjual</h3>
-                    <p>Atur akun penjual, verifikasi dokumen, dan pantau aktivitas penjual di platform. Kelola produk dan laporan penjualan.</p>
-                </div>
-                <div class="action-card reveal" onclick="location.href='#'">
-                    <div class="action-card-icon view-orders">
-                        <i class="fas fa-receipt"></i>
-                    </div>
-                    <h3>Lihat Pesanan</h3>
-                    <p>Monitor semua transaksi dan pesanan yang terjadi di dalam sistem. Analisis data penjualan dan trend pembelian.</p>
                 </div>
             </div>
-        </section>
-
-        <!-- Recent Activity -->
-        <section class="section" style="background: var(--gray-50);">
-            <div style="text-align: center;">
-                <div class="section-label reveal">
-                    <i class="fas fa-history"></i>
-                    AKTIVITAS TERBARU
-                </div>
-                <h2 class="section-title reveal">Log Aktivitas Sistem</h2>
-                <p class="section-desc reveal" style="margin-left: auto; margin-right: auto;">
-                    Pantau aktivitas terbaru dari pengguna dan penjual yang mendaftar di platform.
-                </p>
-            </div>
-
-            <div class="recent-activity reveal">
-                @php
-                    $recentUsers = \App\Models\User::latest()->take(6)->get();
-                @endphp
-
-                @forelse($recentUsers as $user)
-                <div class="activity-item">
-                    <div class="activity-icon {{ $user->role == 'user' ? 'new-user' : ($user->role == 'penjual' ? 'new-seller' : 'new-order') }}">
-                        <i class="fas {{ $user->role == 'user' ? 'fa-user-plus' : ($user->role == 'penjual' ? 'fa-store' : 'fa-user-shield') }}"></i>
-                    </div>
-                    <div class="activity-text">
-                        <strong>{{ $user->name }}</strong>
-                        @if($user->role == 'user')
-                            mendaftar sebagai pengguna baru
-                        @elseif($user->role == 'penjual')
-                            mendaftar sebagai penjual baru
-                        @else
-                            mendaftar sebagai admin baru
-                        @endif
-                        @if($user->role == 'user' && $user->kelas && $user->jurusan)
-                            ({{ $user->kelas }} {{ $user->jurusan }})
-                        @endif
-                    </div>
-                    <div class="activity-time">
-                        {{ $user->created_at->diffForHumans() }}
-                    </div>
-                </div>
-                @empty
-                <div class="activity-item">
-                    <div class="activity-icon new-user">
-                        <i class="fas fa-info-circle"></i>
-                    </div>
-                    <div class="activity-text">
-                        <strong>Belum ada aktivitas terbaru</strong><br>
-                        Aktivitas pengguna akan muncul di sini
-                    </div>
-                    <div class="activity-time">
-                        -
-                    </div>
-                </div>
-                @endforelse
-            </div>
-        </section>
+        </div>
     </main>
 
     <script>
-        // ==================== REVEAL ANIMATION ====================
-        function reveal() {
-            const reveals = document.querySelectorAll('.reveal');
-            reveals.forEach(element => {
-                const windowHeight = window.innerHeight;
-                const elementTop = element.getBoundingClientRect().top;
-                const elementVisible = 150;
+        // ==================== SIDEBAR FUNCTIONALITY ====================
+        const sidebar = document.getElementById('sidebar');
+        const nav = document.querySelector('.nav');
 
-                if (elementTop < windowHeight - elementVisible) {
-                    element.classList.add('active');
+        // Mobile sidebar toggle
+        document.addEventListener('DOMContentLoaded', function() {
+            // Hamburger menu click handler for mobile
+            nav.addEventListener('click', function(e) {
+                if (window.innerWidth <= 1024 && (e.target === nav || e.target.matches('.nav::before'))) {
+                    sidebar.classList.toggle('active');
                 }
             });
-        }
 
-        window.addEventListener('scroll', reveal);
-        reveal(); // Initial check
+            // Menu item click handlers
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
 
-        // ==================== SMOOTH SCROLLING ====================
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if (target) {
-                    target.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
-                    });
-                }
+                    // Remove active class from all items
+                    document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+                    // Add active class to clicked item
+                    this.classList.add('active');
+
+                    // Update page title
+                    const pageTitle = document.querySelector('.page-title');
+                    const itemText = this.querySelector('span').textContent;
+                    if (pageTitle) pageTitle.textContent = itemText;
+
+                    // Close sidebar on mobile after selection
+                    if (window.innerWidth <= 1024) {
+                        sidebar.classList.remove('active');
+                    }
+                });
+            });
+
+            // Simple hover effects for stat cards
+            document.querySelectorAll('.stat-card').forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-2px)';
+                });
+
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+
+            // Simple hover effects for action items
+            document.querySelectorAll('.action-item').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    // Add simple click feedback
+                    this.style.transform = 'scale(0.98)';
+                    setTimeout(() => {
+                        this.style.transform = 'scale(1)';
+                    }, 100);
+                });
             });
         });
 
-        // ==================== FLOATING ANIMATION ====================
-        function addFloatingAnimation() {
-            const decorations = document.querySelectorAll('.hero-decoration');
-            decorations.forEach(decoration => {
-                decoration.style.animationDelay = Math.random() * 2 + 's';
-            });
-        }
-
-        // ==================== INTERSECTION OBSERVER ====================
-        const observerOptions = {
-            threshold: 0.1,
-            rootMargin: '0px 0px -50px 0px'
-        };
-
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('animate');
-                }
-            });
-        }, observerOptions);
-
-        // ==================== INITIALIZATION ====================
-        document.addEventListener('DOMContentLoaded', function() {
-            // Observe all animatable elements
-            const animatableElements = document.querySelectorAll('.stat-card, .action-card, .activity-item');
-            animatableElements.forEach(el => observer.observe(el));
-
-            addFloatingAnimation();
-
-            // Add card hover effects
-            document.querySelectorAll('.stat-card').forEach(card => {
-                card.addEventListener('mouseenter', function() {
-                    this.style.transform = 'translateY(-8px)';
-                    const icon = this.querySelector('.stat-icon');
-                    if (icon) icon.style.transform = 'scale(1.1) rotate(5deg)';
-                });
-
-                card.addEventListener('mouseleave', function() {
-                    this.style.transform = 'translateY(0)';
-                    const icon = this.querySelector('.stat-icon');
-                    if (icon) icon.style.transform = 'scale(1) rotate(0deg)';
-                });
-            });
-
-            document.querySelectorAll('.action-card').forEach(card => {
-                card.addEventListener('click', function() {
-                    this.style.transform = 'scale(0.95)';
-                    setTimeout(() => {
-                        this.style.transform = '';
-                    }, 150);
-                });
-
-                card.addEventListener('mouseenter', function() {
-                    this.style.transform = 'translateY(-4px)';
-                });
-
-                card.addEventListener('mouseleave', function() {
-                    this.style.transform = 'translateY(0)';
-                });
-            });
+        // ==================== RESPONSIVE SIDEBAR ====================
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 1024) {
+                sidebar.classList.remove('active');
+            }
         });
 
         // ==================== HEADER SCROLL EFFECT ====================
         window.addEventListener('scroll', function() {
             const header = document.querySelector('.header');
-            if (window.scrollY > 50) {
-                header.style.background = 'rgba(255, 255, 255, 0.95)';
-                header.style.backdropFilter = 'blur(20px)';
-                header.style.boxShadow = '0 1px 3px rgba(0,0,0,0.1)';
+            if (window.scrollY > 20) {
+                header.style.background = 'rgba(255, 255, 255, 0.98)';
+                header.style.backdropFilter = 'blur(12px)';
+                header.style.boxShadow = '0 2px 8px rgba(0,0,0,0.08)';
             } else {
-                header.style.background = 'var(--white)';
-                header.style.backdropFilter = 'none';
-                header.style.boxShadow = '0 1px 3px rgba(0,0,0,0.05)';
+                header.style.background = 'rgba(255,255,255,0.97)';
+                header.style.backdropFilter = 'blur(12px)';
+                header.style.boxShadow = 'none';
             }
         });
     </script>
