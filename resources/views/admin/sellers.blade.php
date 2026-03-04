@@ -479,7 +479,6 @@
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-header">
             <a href="{{ route('admin.dashboard') }}" class="sidebar-logo">
-                <i class="fas fa-utensils"></i>
                 <span class="e-">e-</span><span class="kanteen">kanteen</span>
             </a>
         </div>

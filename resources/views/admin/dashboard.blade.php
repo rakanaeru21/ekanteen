@@ -176,6 +176,13 @@
             z-index: 999;
             transition: all 0.3s ease;
             overflow-y: auto;
+            /* Hide scrollbar for webkit browsers */
+            -webkit-scrollbar-width: none;
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .sidebar::-webkit-scrollbar {
+            display: none;
         }
         .sidebar-header {
             padding: 24px;
