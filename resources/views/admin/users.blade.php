@@ -271,6 +271,20 @@
             border-radius: 12px;
             border: 1px solid var(--gray-100);
             margin-bottom: 24px;
+            position: relative;
+        }
+        .filters::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, var(--orange), var(--orange-hover));
+            border-radius: 12px;
+            opacity: {{ request()->hasAny(['search', 'kelas', 'jurusan', 'status']) ? '0.3' : '0' }};
+            z-index: -1;
+            transition: opacity 0.3s ease;
         }
         .filters-row {
             display: flex;
@@ -294,10 +308,19 @@
             font-size: 0.9rem;
             background: var(--white);
             transition: all 0.2s;
+            position: relative;
         }
         .filter-input:focus {
             outline: none;
             border-color: var(--orange);
+            box-shadow: 0 0 0 2px rgba(255, 107, 0, 0.1);
+        }
+        .filter-input.loading {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23FF6B00' d='M12,4a8,8,0,0,1,7.89,6.7A1.53,1.53,0,0,0,21.38,12h0a1.5,1.5,0,0,0,1.48-1.75,11,11,0,0,0-21.72,0A1.5,1.5,0,0,0,2.62,12h0a1.53,1.53,0,0,0,1.49-1.3A8,8,0,0,1,12,4Z'%3E%3CanimateTransform attributeName='transform' dur='0.75s' repeatCount='indefinite' type='rotate' values='0 12 12;360 12 12'/%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            background-size: 16px;
+            padding-right: 32px;
         }
 
         /* ========== TABLE ========== */
@@ -310,12 +333,14 @@
         .table {
             width: 100%;
             border-collapse: collapse;
+            table-layout: fixed;
         }
         .table th,
         .table td {
-            padding: 12px 16px;
+            padding: 16px;
             text-align: left;
             border-bottom: 1px solid var(--gray-100);
+            vertical-align: middle;
         }
         .table th {
             background: var(--gray-50);
@@ -363,6 +388,15 @@
             border: 1px solid;
             background: transparent;
             cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-detail {
+            color: var(--green);
+            border-color: var(--green);
+        }
+        .btn-detail:hover {
+            background: var(--green);
+            color: var(--white);
         }
         .btn-edit {
             color: var(--blue);
@@ -415,6 +449,119 @@
             border-color: var(--orange);
         }
 
+        /* ========== MODAL ========== */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            animation: fadeIn 0.3s ease;
+        }
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: var(--white);
+            border-radius: 16px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideInUp 0.3s ease;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        }
+        .modal-header {
+            padding: 24px 32px;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .modal-header h2 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--black);
+            margin: 0;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--gray-400);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+        .modal-close:hover {
+            background: var(--gray-100);
+            color: var(--gray-600);
+        }
+        .modal-body {
+            padding: 32px;
+        }
+        .user-detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+        .detail-card {
+            background: var(--gray-50);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--gray-100);
+        }
+        .detail-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+        .detail-value {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--black);
+            word-break: break-all;
+        }
+        .user-avatar-large {
+            width: 80px;
+            height: 80px;
+            background: var(--orange);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-weight: 700;
+            font-size: 2rem;
+            margin: 0 auto 24px;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
         /* ========== RESPONSIVE ========== */
         @media (max-width: 1024px) {
             .sidebar {
@@ -446,6 +593,13 @@
             }
             .table-container {
                 overflow-x: auto;
+            }
+            .table th:first-child,
+            .table td:first-child {
+                display: none;
+            }
+            .table {
+                min-width: 600px;
             }
             .user-meta {
                 display: none;
@@ -487,14 +641,6 @@
                     <i class="fas fa-store"></i>
                     <span>Kelola Penjual</span>
                     <span class="menu-badge">{{ \App\Models\User::where('role', 'penjual')->count() }}</span>
-                </a>
-                <a href="#" class="menu-item">
-                    <i class="fas fa-shopping-cart"></i>
-                    <span>Kelola Pesanan</span>
-                </a>
-                <a href="#" class="menu-item">
-                    <i class="fas fa-box"></i>
-                    <span>Kelola Produk</span>
                 </a>
             </div>
 
@@ -548,6 +694,54 @@
 
     <!-- ==================== MAIN CONTENT ==================== -->
     <main class="main-content">
+        @php
+            // Get filter parameters
+            $search = request('search');
+            $kelas = request('kelas');
+            $jurusan = request('jurusan');
+            $status = request('status');
+
+            // Get unique values for filter options first
+            $availableKelas = \App\Models\User::where('role', 'user')
+                ->whereNotNull('kelas')
+                ->distinct()
+                ->pluck('kelas')
+                ->sort()
+                ->values();
+
+            $availableJurusan = \App\Models\User::where('role', 'user')
+                ->whereNotNull('jurusan')
+                ->distinct()
+                ->pluck('jurusan')
+                ->sort()
+                ->values();
+
+            // Build query with filters
+            $query = \App\Models\User::where('role', 'user');
+
+            if ($search) {
+                $query->where(function($q) use ($search) {
+                    $q->where('name', 'LIKE', '%' . $search . '%')
+                      ->orWhere('email', 'LIKE', '%' . $search . '%')
+                      ->orWhere('nomer_hp', 'LIKE', '%' . $search . '%');
+                });
+            }
+
+            if ($kelas) {
+                $query->where('kelas', $kelas);
+            }
+
+            if ($jurusan) {
+                $query->where('jurusan', $jurusan);
+            }
+
+            // For now, we'll assume all users are active unless we have a status field
+            // if ($status) {
+            //     $query->where('status', $status);
+            // }
+
+            $users = $query->latest()->get();
+        @endphp
         <!-- Page Header -->
         <div class="page-header">
             <div class="page-header-content">
@@ -563,96 +757,114 @@
         </div>
 
         <!-- Filters -->
-        <div class="filters">
-            <div class="filters-row">
-                <div class="filter-group">
-                    <label class="filter-label">Cari Pengguna</label>
-                    <input type="text" class="filter-input" placeholder="Nama, email, kelas..." id="searchInput" style="width: 250px;">
-                </div>
-                <div class="filter-group">
-                    <label class="filter-label">Kelas</label>
-                    <select class="filter-input" id="classFilter">
-                        <option value="">Semua Kelas</option>
-                        <option value="10">Kelas 10</option>
-                        <option value="11">Kelas 11</option>
-                        <option value="12">Kelas 12</option>
-                    </select>
-                </div>
-                <div class="filter-group">
-                    <label class="filter-label">Jurusan</label>
-                    <select class="filter-input" id="majorFilter">
-                        <option value="">Semua Jurusan</option>
-                        <option value="TKJ">TKJ</option>
-                        <option value="RPL">RPL</option>
-                        <option value="MM">Multimedia</option>
-                        <option value="TBSM">TBSM</option>
-                    </select>
-                </div>
-                <div class="filter-group">
-                    <label class="filter-label">Status</label>
-                    <select class="filter-input" id="statusFilter">
-                        <option value="">Semua Status</option>
-                        <option value="active">Aktif</option>
-                        <option value="inactive">Nonaktif</option>
-                    </select>
-                </div>
-                <div class="filter-group" style="align-self: end;">
-                    <button class="btn btn-primary" onclick="clearFilters()">
-                        <i class="fas fa-refresh"></i>
-                        Reset
-                    </button>
+        <form method="GET" action="{{ route('admin.users') }}" id="filterForm">
+            <div class="filters">
+                <div class="filters-row">
+                    <div class="filter-group">
+                        <label class="filter-label">Cari Pengguna</label>
+                        <input type="text" name="search" class="filter-input" placeholder="Ketik nama, email, no HP..." value="{{ request('search') }}" style="width: 250px;">
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Kelas</label>
+                        <select name="kelas" class="filter-input">
+                            <option value="">Semua Kelas</option>
+                            @foreach($availableKelas as $kelasOption)
+                                <option value="{{ $kelasOption }}" {{ request('kelas') == $kelasOption ? 'selected' : '' }}>
+                                    Kelas {{ $kelasOption }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Jurusan</label>
+                        <select name="jurusan" class="filter-input">
+                            <option value="">Semua Jurusan</option>
+                            @foreach($availableJurusan as $jurusanOption)
+                                <option value="{{ $jurusanOption }}" {{ request('jurusan') == $jurusanOption ? 'selected' : '' }}>
+                                    {{ $jurusanOption }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Status</label>
+                        <select name="status" class="filter-input">
+                            <option value="">Semua Status</option>
+                            <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Aktif</option>
+                            <option value="inactive" {{ request('status') == 'inactive' ? 'selected' : '' }}>Nonaktif</option>
+                        </select>
+                    </div>
+                    <div class="filter-group" style="align-self: end;">
+                        @if(request()->hasAny(['search', 'kelas', 'jurusan', 'status']))
+                            <a href="{{ route('admin.users') }}" class="btn" style="background: var(--red); color: var(--white); border: none;">
+                                <i class="fas fa-times"></i>
+                                Reset Filter
+                            </a>
+                        @else
+                            <div style="padding: 8px 16px; color: var(--gray-500); font-size: 0.85rem;">Filter otomatis</div>
+                        @endif
+                    </div>
                 </div>
             </div>
-        </div>
+        </form>
 
         <!-- Users Table -->
         <div class="table-container">
             <table class="table">
                 <thead>
                     <tr>
-                        <th>No</th>
-                        <th>Foto</th>
-                        <th>Nama Lengkap</th>
-                        <th>Email</th>
-                        <th>Kelas & Jurusan</th>
-                        <th>Terdaftar</th>
-                        <th>Status</th>
-                        <th>Aksi</th>
+                        <th style="width: 60px;">No</th>
+                        <th style="width: 250px;">Siswa</th>
+                        <th style="width: 200px;">Kelas & Jurusan</th>
+                        <th style="width: 100px;">Status</th>
+                        <th style="width: 120px;">Aksi</th>
                     </tr>
                 </thead>
                 <tbody id="usersTableBody">
-                    @php
-                        $users = \App\Models\User::where('role', 'user')->latest()->get();
-                    @endphp
                     @forelse($users as $index => $user)
                     <tr data-user-id="{{ $user->id }}">
-                        <td>{{ $index + 1 }}</td>
+                        <td style="text-align: center;">{{ $index + 1 }}</td>
                         <td>
-                            <div class="user-avatar" style="width: 32px; height: 32px; font-size: 0.8rem;">
-                                {{ strtoupper(substr($user->name, 0, 1)) }}
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <div class="user-avatar" style="width: 40px; height: 40px; font-size: 0.9rem; flex-shrink: 0;">
+                                    {{ strtoupper(substr($user->name, 0, 1)) }}
+                                </div>
+                                <div style="min-width: 0; flex: 1;">
+                                    <div style="font-weight: 600; color: var(--black); font-size: 0.95rem; margin-bottom: 2px;">
+                                        {{ $user->name }}
+                                    </div>
+                                    <div style="font-size: 0.8rem; color: var(--gray-500); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                        {{ $user->email }}
+                                    </div>
+                                </div>
                             </div>
                         </td>
                         <td>
-                            <strong>{{ $user->name }}</strong>
+                            <div style="font-size: 0.9rem; color: var(--gray-700);">
+                                @if($user->kelas || $user->jurusan)
+                                    <div style="font-weight: 500; margin-bottom: 2px;">
+                                        {{ $user->kelas ? 'Kelas ' . $user->kelas : 'Kelas -' }}
+                                    </div>
+                                    <div style="font-size: 0.8rem; color: var(--gray-500);">
+                                        {{ $user->jurusan ?? 'Jurusan belum diisi' }}
+                                    </div>
+                                @else
+                                    <span style="color: var(--gray-400); font-style: italic;">Belum diisi</span>
+                                @endif
+                            </div>
                         </td>
-                        <td>{{ $user->email }}</td>
-                        <td>
-                            @if($user->kelas && $user->jurusan)
-                                {{ $user->kelas }} {{ $user->jurusan }}
-                            @else
-                                <span style="color: var(--gray-400);">-</span>
-                            @endif
-                        </td>
-                        <td>{{ $user->created_at->format('d M Y') }}</td>
                         <td>
                             <span class="status-badge status-active">Aktif</span>
                         </td>
                         <td>
                             <div class="action-buttons-table">
-                                <button class="btn-sm btn-edit" onclick="editUser({{ $user->id }})">
+                                <button class="btn-sm btn-detail" onclick="viewUserDetail({{ $user->id }})" title="Lihat Detail">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn-sm btn-edit" onclick="editUser({{ $user->id }})" title="Edit">
                                     <i class="fas fa-edit"></i>
                                 </button>
-                                <button class="btn-sm btn-delete" onclick="deleteUser({{ $user->id }})">
+                                <button class="btn-sm btn-delete" onclick="deleteUser({{ $user->id }})" title="Hapus">
                                     <i class="fas fa-trash"></i>
                                 </button>
                             </div>
@@ -660,7 +872,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="8" style="text-align: center; padding: 40px; color: var(--gray-400);">
+                        <td colspan="5" style="text-align: center; padding: 40px; color: var(--gray-400);">
                             <i class="fas fa-users" style="font-size: 2rem; margin-bottom: 8px; opacity: 0.5;"></i>
                             <p>Belum ada pengguna yang terdaftar</p>
                         </td>
@@ -671,87 +883,269 @@
 
             <div class="pagination-container">
                 <div class="pagination-info">
-                    Menampilkan {{ $users->count() }} dari {{ $users->count() }} pengguna
+                    @php
+                        $totalUsers = \App\Models\User::where('role', 'user')->count();
+                    @endphp
+                    Menampilkan {{ $users->count() }} dari {{ $totalUsers }} pengguna
+                    @if(request()->hasAny(['search', 'kelas', 'jurusan', 'status']))
+                        <span style="color: var(--orange); font-weight: 500;"> (difilter)</span>
+                    @endif
                 </div>
                 <div class="pagination">
-                    <button class="page-btn">&laquo;</button>
+                    <!-- Pagination will be implemented later with Laravel paginate -->
                     <button class="page-btn active">1</button>
-                    <button class="page-btn">&raquo;</button>
                 </div>
             </div>
         </div>
     </main>
+
+    <!-- ==================== MODAL DETAIL SISWA ==================== -->
+    <div id="userDetailModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Detail Siswa</h2>
+                <button class="modal-close" onclick="closeUserDetail()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="user-avatar-large" id="modalUserAvatar"></div>
+
+                <div class="user-detail-grid">
+                    <div class="detail-card">
+                        <div class="detail-label">Nama Lengkap</div>
+                        <div class="detail-value" id="modalUserName">-</div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="detail-label">Email</div>
+                        <div class="detail-value" id="modalUserEmail">-</div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="detail-label">No. HP / WhatsApp</div>
+                        <div class="detail-value" id="modalUserPhone" style="display: flex; align-items: center; gap: 12px;">-</div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="detail-label">Kelas</div>
+                        <div class="detail-value" id="modalUserKelas">-</div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="detail-label">Jurusan</div>
+                        <div class="detail-value" id="modalUserJurusan">-</div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="detail-label">Tanggal Daftar</div>
+                        <div class="detail-value" id="modalUserCreated">-</div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="detail-label">Status Akun</div>
+                        <div class="detail-value">Aktif</div>
+                    </div>
+                </div>
+
+                <!-- Additional Info -->
+                <div class="detail-card" style="margin-top: 16px;">
+                    <div class="detail-label">ID Pengguna</div>
+                    <div class="detail-value" id="modalUserId">-</div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div style="display: flex; gap: 12px; margin-top: 24px; justify-content: flex-end;">
+                    <button class="btn" onclick="editUserFromModal()" style="background: var(--blue); color: var(--white); border: none;">
+                        <i class="fas fa-edit"></i>
+                        Edit Data
+                    </button>
+                    <button class="btn" onclick="closeUserDetail()" style="background: var(--gray-200); color: var(--gray-700); border: none;">
+                        <i class="fas fa-times"></i>
+                        Tutup
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <script>
         // ==================== SIDEBAR FUNCTIONALITY ====================
         const sidebar = document.getElementById('sidebar');
         const nav = document.querySelector('.nav');
 
+        // ==================== MAIN INITIALIZATION ====================
         document.addEventListener('DOMContentLoaded', function() {
+
             // Mobile sidebar toggle
             nav.addEventListener('click', function(e) {
                 if (window.innerWidth <= 1024 && (e.target === nav || e.target.matches('.nav::before'))) {
                     sidebar.classList.toggle('active');
                 }
             });
+
+            // ==================== AUTO-FILTER FUNCTIONALITY ====================
+            const filterForm = document.getElementById('filterForm');
+            let searchTimeout;
+
+            // Function to show loading state
+            function showLoading(element) {
+                element.classList.add('loading');
+            }
+
+            // Function to hide loading state
+            function hideLoading(element) {
+                element.classList.remove('loading');
+            }
+
+            // Auto-submit when dropdown filters change
+            const filterSelects = document.querySelectorAll('select[name="kelas"], select[name="jurusan"], select[name="status"]');
+
+            filterSelects.forEach(select => {
+                select.addEventListener('change', function() {
+                    console.log('Dropdown changed:', this.name, this.value);
+                    showLoading(this);
+                    filterForm.submit();
+                });
+            });
+
+            // Auto-submit for search input with debounce
+            const searchInput = document.querySelector('input[name="search"]');
+            if (searchInput) {
+                searchInput.addEventListener('input', function() {
+                    const input = this;
+                    clearTimeout(searchTimeout);
+
+                    console.log('Search input:', input.value);
+
+                    if (input.value.length > 0) {
+                        showLoading(input);
+                    } else {
+                        hideLoading(input);
+                    }
+
+                    searchTimeout = setTimeout(() => {
+                        console.log('Submitting search form');
+                        filterForm.submit();
+                    }, 500); // Wait 500ms after user stops typing
+                });
+
+                // Immediate submit on Enter key
+                searchInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        clearTimeout(searchTimeout);
+                        console.log('Enter pressed - immediate submit');
+                        showLoading(this);
+                        filterForm.submit();
+                    }
+                });
+            }
         });
 
+        // ==================== RESPONSIVE SIDEBAR ====================
         window.addEventListener('resize', function() {
             if (window.innerWidth > 1024) {
                 sidebar.classList.remove('active');
             }
         });
 
-        // ==================== SEARCH & FILTER FUNCTIONALITY ====================
-        function filterUsers() {
-            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
-            const classFilter = document.getElementById('classFilter').value;
-            const majorFilter = document.getElementById('majorFilter').value;
-            const statusFilter = document.getElementById('statusFilter').value;
-
-            const rows = document.querySelectorAll('#usersTableBody tr[data-user-id]');
-
-            rows.forEach(row => {
-                const name = row.cells[2].textContent.toLowerCase();
-                const email = row.cells[3].textContent.toLowerCase();
-                const classAndMajor = row.cells[4].textContent;
-
-                let showRow = true;
-
-                // Search filter
-                if (searchTerm && !name.includes(searchTerm) && !email.includes(searchTerm)) {
-                    showRow = false;
-                }
-
-                // Class filter
-                if (classFilter && !classAndMajor.includes(classFilter)) {
-                    showRow = false;
-                }
-
-                // Major filter
-                if (majorFilter && !classAndMajor.includes(majorFilter)) {
-                    showRow = false;
-                }
-
-                row.style.display = showRow ? '' : 'none';
-            });
-        }
-
-        // Add event listeners for real-time filtering
-        document.getElementById('searchInput').addEventListener('input', filterUsers);
-        document.getElementById('classFilter').addEventListener('change', filterUsers);
-        document.getElementById('majorFilter').addEventListener('change', filterUsers);
-        document.getElementById('statusFilter').addEventListener('change', filterUsers);
-
+        // ==================== UTILITY FUNCTIONS ====================
         function clearFilters() {
-            document.getElementById('searchInput').value = '';
-            document.getElementById('classFilter').value = '';
-            document.getElementById('majorFilter').value = '';
-            document.getElementById('statusFilter').value = '';
-            filterUsers();
+            window.location.href = '{{ route("admin.users") }}';
         }
 
         // ==================== USER ACTIONS ====================
+        let currentUserId = null;
+        const allUsers = @json($users); // Pass users data to JavaScript
+
+        function viewUserDetail(userId) {
+            currentUserId = userId;
+            const user = allUsers.find(u => u.id === userId);
+
+            if (!user) {
+                alert('Data pengguna tidak ditemukan');
+                return;
+            }
+
+            // Populate modal with user data
+            document.getElementById('modalUserAvatar').textContent = user.name.charAt(0).toUpperCase();
+            document.getElementById('modalUserName').textContent = user.name || '-';
+            document.getElementById('modalUserEmail').textContent = user.email || '-';
+
+            // Handle phone number with action buttons
+            const phoneContainer = document.getElementById('modalUserPhone');
+            const phoneNumber = user.nomer_hp;
+
+            if (phoneNumber) {
+                const cleanPhone = phoneNumber.replace(/[^0-9]/g, '');
+                const whatsappUrl = `https://wa.me/62${cleanPhone.startsWith('0') ? cleanPhone.substring(1) : cleanPhone}`;
+                const telUrl = `tel:${phoneNumber}`;
+
+                phoneContainer.innerHTML = `
+                    <span>${phoneNumber}</span>
+                    <div style="display: flex; gap: 8px;">
+                        <button onclick="window.open('${whatsappUrl}', '_blank')"
+                                class="btn-sm" style="background: #25D366; color: white; border: none; padding: 4px 8px; border-radius: 4px;"
+                                title="Chat WhatsApp">
+                            <i class="fab fa-whatsapp"></i>
+                        </button>
+                        <button onclick="window.open('${telUrl}')"
+                                class="btn-sm" style="background: var(--blue); color: white; border: none; padding: 4px 8px; border-radius: 4px;"
+                                title="Telepon">
+                            <i class="fas fa-phone"></i>
+                        </button>
+                    </div>
+                `;
+            } else {
+                phoneContainer.innerHTML = '<span style="color: var(--gray-400);">Belum diisi</span>';
+            }
+
+            document.getElementById('modalUserKelas').textContent = user.kelas ? 'Kelas ' + user.kelas : 'Belum diisi';
+            document.getElementById('modalUserJurusan').textContent = user.jurusan || 'Belum diisi';
+            document.getElementById('modalUserId').textContent = user.id || '-';
+
+            // Format created date
+            if (user.created_at) {
+                const date = new Date(user.created_at);
+                const options = {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                };
+                document.getElementById('modalUserCreated').textContent = date.toLocaleDateString('id-ID', options);
+            } else {
+                document.getElementById('modalUserCreated').textContent = '-';
+            }
+
+            // Show modal
+            document.getElementById('userDetailModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeUserDetail() {
+            document.getElementById('userDetailModal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+            currentUserId = null;
+        }
+
+        function editUserFromModal() {
+            if (currentUserId) {
+                closeUserDetail();
+                editUser(currentUserId);
+            }
+        }
+
+        // Close modal when clicking outside
+        document.addEventListener('click', function(e) {
+            const modal = document.getElementById('userDetailModal');
+            if (e.target === modal) {
+                closeUserDetail();
+            }
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeUserDetail();
+            }
+        });
         function editUser(userId) {
             alert('Edit user functionality will be implemented');
             // TODO: Implement edit user modal/page
@@ -765,8 +1159,16 @@
         }
 
         function exportUsers() {
-            alert('Export functionality will be implemented');
-            // TODO: Implement export to CSV/Excel
+            // Get current filter parameters
+            const params = new URLSearchParams(window.location.search);
+            params.append('export', 'csv');
+
+            // Create download link with current filters
+            const exportUrl = '{{ route("admin.users") }}?' + params.toString();
+
+            // For now, show alert. Later implement actual export
+            alert('Export akan diimplementasikan dengan URL: ' + exportUrl);
+            // window.location.href = exportUrl;
         }
     </script>
 </body>

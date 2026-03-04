@@ -509,14 +509,6 @@
                     <span>Kelola Penjual</span>
                     <span class="menu-badge">{{ \App\Models\User::where('role', 'penjual')->count() }}</span>
                 </a>
-                <a href="#" class="menu-item">
-                    <i class="fas fa-shopping-cart"></i>
-                    <span>Kelola Pesanan</span>
-                </a>
-                <a href="#" class="menu-item">
-                    <i class="fas fa-box"></i>
-                    <span>Kelola Produk</span>
-                </a>
             </div>
 
             <div class="menu-section">

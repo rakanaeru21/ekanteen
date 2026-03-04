@@ -629,7 +629,7 @@
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-header">
             <a href="{{ route('admin.dashboard') }}" class="sidebar-logo">
-                <i class="fas fa-utensils"></i>
+
                 <span class="e-">e-</span><span class="kanteen">kanteen</span><span style="color: var(--gray-400); font-weight: 400; margin-left: 4px;"></span>
             </a>
         </div>
@@ -658,14 +658,6 @@
                     <i class="fas fa-store"></i>
                     <span>Kelola Penjual</span>
                     <span class="menu-badge">{{ \App\Models\User::where('role', 'penjual')->count() }}</span>
-                </a>
-                <a href="#" class="menu-item">
-                    <i class="fas fa-shopping-cart"></i>
-                    <span>Kelola Pesanan</span>
-                </a>
-                <a href="#" class="menu-item">
-                    <i class="fas fa-box"></i>
-                    <span>Kelola Produk</span>
                 </a>
             </div>
 
