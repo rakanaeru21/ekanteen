@@ -699,15 +699,11 @@
                         <div class="stat-icon spent">
                             <i class="fas fa-wallet"></i>
                         </div>
-                        <div class="stat-trend neutral">
-                            <i class="fas fa-minus"></i>
-                            <span>0%</span>
-                        </div>
                     </div>
                     <div class="stat-content">
-                        <h3>Rp 0</h3>
-                        <p>Total Belanja</p>
-                        <small class="stat-meta">Belum ada transaksi</small>
+                        <h3>Rp {{ number_format(Auth::user()->saldo, 0, ',', '.') }}</h3>
+                        <p>Saldo E-Wallet</p>
+                        <small class="stat-meta">Hubungi admin untuk top up</small>
                     </div>
                 </div>
             </div>

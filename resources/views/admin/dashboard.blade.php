@@ -666,6 +666,10 @@
                     <span>Kelola Penjual</span>
                     <span class="menu-badge">{{ \App\Models\User::where('role', 'penjual')->count() }}</span>
                 </a>
+                <a href="{{ route('admin.topup') }}" class="menu-item">
+                    <i class="fas fa-wallet"></i>
+                    <span>Top Up Saldo</span>
+                </a>
             </div>
 
             <div class="menu-section">
@@ -822,6 +826,10 @@
                         <a href="{{ route('admin.sellers') }}" class="action-item">
                             <i class="fas fa-store-alt"></i>
                             <span>Kelola Penjual</span>
+                        </a>
+                        <a href="{{ route('admin.topup') }}" class="action-item">
+                            <i class="fas fa-wallet"></i>
+                            <span>Top Up Saldo</span>
                         </a>
                         <a href="#" class="action-item">
                             <i class="fas fa-shopping-cart"></i>

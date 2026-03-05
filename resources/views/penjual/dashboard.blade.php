@@ -722,17 +722,13 @@
                 <div class="stat-card">
                     <div class="stat-header">
                         <div class="stat-icon revenue">
-                            <i class="fas fa-chart-line"></i>
-                        </div>
-                        <div class="stat-trend neutral">
-                            <i class="fas fa-minus"></i>
-                            <span>0%</span>
+                            <i class="fas fa-wallet"></i>
                         </div>
                     </div>
                     <div class="stat-content">
-                        <h3>Rp 0</h3>
-                        <p>Pendapatan Hari Ini</p>
-                        <small class="stat-meta">Belum ada transaksi</small>
+                        <h3>Rp {{ number_format(Auth::user()->saldo, 0, ',', '.') }}</h3>
+                        <p>Saldo Penjualan</p>
+                        <small class="stat-meta">Total hasil penjualan</small>
                     </div>
                 </div>
 

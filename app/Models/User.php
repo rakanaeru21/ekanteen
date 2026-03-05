@@ -26,6 +26,7 @@ class User extends Authenticatable
         'nomer_hp',
         'role',
         'status',
+        'saldo',
     ];
 
     /**

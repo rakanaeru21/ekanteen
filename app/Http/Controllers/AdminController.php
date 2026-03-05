@@ -219,4 +219,97 @@ class AdminController extends Controller
             ], 500);
         }
     }
+
+    /**
+     * Tampilkan halaman top up saldo
+     */
+    public function topUpPage()
+    {
+        return view('admin.topup');
+    }
+
+    /**
+     * Cari user berdasarkan nomor HP
+     */
+    public function searchUserByPhone(Request $request)
+    {
+        $request->validate([
+            'nomer_hp' => ['required', 'string', 'max:15'],
+        ]);
+
+        $user = User::where('nomer_hp', $request->nomer_hp)
+                     ->where('role', 'user')
+                     ->first();
+
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'User dengan nomor HP tersebut tidak ditemukan.'
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'id'       => $user->id,
+                'name'     => $user->name,
+                'email'    => $user->email,
+                'nomer_hp' => $user->nomer_hp,
+                'kelas'    => $user->kelas,
+                'jurusan'  => $user->jurusan,
+                'saldo'    => $user->saldo,
+            ]
+        ]);
+    }
+
+    /**
+     * Top up saldo user
+     */
+    public function topUpSaldo(Request $request)
+    {
+        $request->validate([
+            'nomer_hp' => ['required', 'string', 'max:15'],
+            'amount'   => ['required', 'numeric', 'min:1000'],
+        ], [
+            'nomer_hp.required' => 'Nomor HP wajib diisi.',
+            'amount.required'   => 'Jumlah top up wajib diisi.',
+            'amount.numeric'    => 'Jumlah top up harus berupa angka.',
+            'amount.min'        => 'Jumlah top up minimal Rp 1.000.',
+        ]);
+
+        try {
+            $user = User::where('nomer_hp', $request->nomer_hp)
+                         ->where('role', 'user')
+                         ->first();
+
+            if (!$user) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'User dengan nomor HP tersebut tidak ditemukan.'
+                ], 404);
+            }
+
+            $previousSaldo = $user->saldo;
+            $user->saldo += $request->amount;
+            $user->save();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Saldo berhasil ditambahkan!',
+                'data' => [
+                    'name'           => $user->name,
+                    'nomer_hp'       => $user->nomer_hp,
+                    'previous_saldo' => $previousSaldo,
+                    'top_up_amount'  => $request->amount,
+                    'current_saldo'  => $user->saldo,
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan saat top up saldo.'
+            ], 500);
+        }
+    }
 }

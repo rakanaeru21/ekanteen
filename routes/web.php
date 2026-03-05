@@ -53,6 +53,9 @@ Route::middleware(['auth'])->prefix('user')->group(function () {
     Route::put('/cart/update/{id}', [UserController::class, 'updateCart'])->name('user.cart.update');
     Route::delete('/cart/remove/{id}', [UserController::class, 'removeFromCart'])->name('user.cart.remove');
     Route::delete('/cart/clear', [UserController::class, 'clearCart'])->name('user.cart.clear');
+
+    // Checkout
+    Route::post('/checkout', [UserController::class, 'checkout'])->name('user.checkout');
 });
 
 // Admin Management Routes (hanya untuk admin)
@@ -67,4 +70,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::put('/sellers/{id}/approve', [AdminController::class, 'approveSeller'])->name('admin.sellers.approve');
     Route::put('/sellers/{id}', [AdminController::class, 'updateSeller'])->name('admin.sellers.update');
     Route::delete('/sellers/{id}', [AdminController::class, 'deleteSeller'])->name('admin.sellers.delete');
+
+    // Top Up Saldo Routes
+    Route::get('/topup', [AdminController::class, 'topUpPage'])->name('admin.topup');
+    Route::post('/topup/search', [AdminController::class, 'searchUserByPhone'])->name('admin.topup.search');
+    Route::post('/topup/process', [AdminController::class, 'topUpSaldo'])->name('admin.topup.process');
 });

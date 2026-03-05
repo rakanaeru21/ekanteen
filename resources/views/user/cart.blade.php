@@ -548,6 +548,17 @@
                 transform: translateX(0);
             }
         }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
 
         /* ========== RESPONSIVE ========== */
         @media (max-width: 1024px) {
@@ -774,6 +785,15 @@
                 <!-- Cart Summary -->
                 <div class="cart-summary">
                     <h2 class="summary-title">Ringkasan Belanja</h2>
+
+                    <!-- Saldo Info -->
+                    <div style="background: var(--green-light); border: 1px solid var(--green); border-radius: 8px; padding: 14px 16px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between;">
+                        <span style="font-size: 0.9rem; color: var(--gray-700); display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-wallet" style="color: var(--green);"></i> Saldo Anda
+                        </span>
+                        <span id="userSaldo" style="font-size: 1.1rem; font-weight: 700; color: var(--green);">Rp {{ number_format(Auth::user()->saldo, 0, ',', '.') }}</span>
+                    </div>
+
                     <div class="summary-row">
                         <span class="summary-label">Total Item</span>
                         <span class="summary-value" id="totalItems">{{ count($cartItems) }} item</span>
@@ -786,10 +806,22 @@
                         <span class="summary-label">Total Pembayaran</span>
                         <span class="summary-value summary-total" id="totalValue">Rp {{ number_format($total, 0, ',', '.') }}</span>
                     </div>
-                    <button class="checkout-btn" onclick="checkout()">
+
+                    @if(Auth::user()->saldo < $total)
+                        <div id="saldoWarning" style="background: var(--red-light); border: 1px solid var(--red); border-radius: 8px; padding: 12px 16px; margin-top: 16px; font-size: 0.85rem; color: var(--red); display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span>Saldo tidak mencukupi. Silakan top up terlebih dahulu.</span>
+                        </div>
+                    @endif
+
+                    <button class="checkout-btn" id="checkoutBtn" onclick="checkout()" {{ Auth::user()->saldo < $total ? 'disabled' : '' }}>
                         <i class="fas fa-credit-card"></i>
-                        Lanjut ke Pembayaran
+                        Bayar dengan Saldo
                     </button>
+
+                    <p style="text-align: center; font-size: 0.8rem; color: var(--gray-400); margin-top: 12px;">
+                        <i class="fas fa-shield-alt"></i> Pembayaran aman menggunakan saldo E-Wallet
+                    </p>
                 </div>
             </div>
         @else
@@ -1027,8 +1059,88 @@
         }
 
         // Checkout
-        function checkout() {
-            alert('Fitur pembayaran sedang dalam pengembangan. Terima kasih!');
+        async function checkout() {
+            const checkoutBtn = document.getElementById('checkoutBtn');
+
+            if (!confirm('Anda yakin ingin melakukan pembayaran menggunakan saldo?')) {
+                return;
+            }
+
+            // Disable button & show loading
+            checkoutBtn.disabled = true;
+            checkoutBtn.innerHTML = '<span style="display:inline-block;width:18px;height:18px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.6s linear infinite;"></span> Memproses...';
+
+            try {
+                const response = await fetch('{{ route("user.checkout") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                        'Accept': 'application/json',
+                    },
+                    body: JSON.stringify({})
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showNotification(data.message, 'success');
+
+                    // Show success overlay
+                    showCheckoutSuccess(data.data);
+                } else {
+                    showNotification(data.message, 'error');
+                    checkoutBtn.disabled = false;
+                    checkoutBtn.innerHTML = '<i class="fas fa-credit-card"></i> Bayar dengan Saldo';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showNotification('Terjadi kesalahan jaringan', 'error');
+                checkoutBtn.disabled = false;
+                checkoutBtn.innerHTML = '<i class="fas fa-credit-card"></i> Bayar dengan Saldo';
+            }
+        }
+
+        // Show checkout success overlay
+        function showCheckoutSuccess(data) {
+            const overlay = document.createElement('div');
+            overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);z-index:9999;display:flex;align-items:center;justify-content:center;animation:fadeIn 0.3s ease';
+            overlay.innerHTML = `
+                <div style="background:#fff;border-radius:20px;padding:40px 36px;max-width:460px;width:90%;text-align:center;animation:slideUp 0.4s ease;box-shadow:0 20px 60px rgba(0,0,0,0.2);">
+                    <div style="width:72px;height:72px;background:var(--green-light);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:2rem;color:var(--green);">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <h2 style="font-family:'Poppins',sans-serif;font-size:1.4rem;font-weight:700;color:var(--black);margin-bottom:8px;">Pembayaran Berhasil!</h2>
+                    <p style="color:var(--gray-500);font-size:0.95rem;margin-bottom:24px;">Pesanan Anda sedang diproses</p>
+                    <div style="background:var(--gray-50);border-radius:12px;padding:20px;text-align:left;margin-bottom:24px;">
+                        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--gray-100);">
+                            <span style="color:var(--gray-500);font-size:0.9rem;">No. Pesanan</span>
+                            <span style="font-weight:600;font-size:0.9rem;color:var(--black);">${data.order_number}</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--gray-100);">
+                            <span style="color:var(--gray-500);font-size:0.9rem;">Jumlah Item</span>
+                            <span style="font-weight:600;font-size:0.9rem;color:var(--black);">${data.items_count} item</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--gray-100);">
+                            <span style="color:var(--gray-500);font-size:0.9rem;">Total Bayar</span>
+                            <span style="font-weight:700;font-size:1rem;color:var(--orange);">Rp ${Number(data.total_amount).toLocaleString('id-ID')}</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;padding:8px 0;">
+                            <span style="color:var(--gray-500);font-size:0.9rem;">Sisa Saldo</span>
+                            <span style="font-weight:700;font-size:1rem;color:var(--green);">Rp ${Number(data.saldo_remaining).toLocaleString('id-ID')}</span>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:12px;">
+                        <a href="{{ route('user.menu') }}" style="flex:1;padding:12px;background:var(--gray-100);color:var(--gray-700);border-radius:8px;font-weight:600;font-size:0.9rem;text-align:center;text-decoration:none;transition:all 0.2s;">
+                            <i class="fas fa-utensils"></i> Pesan Lagi
+                        </a>
+                        <a href="{{ route('user.dashboard') }}" style="flex:1;padding:12px;background:var(--orange);color:#fff;border-radius:8px;font-weight:600;font-size:0.9rem;text-align:center;text-decoration:none;transition:all 0.2s;">
+                            <i class="fas fa-home"></i> Dashboard
+                        </a>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(overlay);
         }
 
         // Responsive sidebar

@@ -4,8 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\User;
+use App\Models\Order;
+use App\Models\OrderItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class UserController extends Controller
 {
@@ -243,5 +246,125 @@ class UserController extends Controller
             'message' => 'Keranjang berhasil dikosongkan',
             'cartCount' => 0
         ]);
+    }
+
+    /**
+     * Proses checkout / pembayaran menggunakan saldo.
+     */
+    public function checkout(Request $request)
+    {
+        // Hanya user dengan role 'user' yang bisa akses
+        if (Auth::user()->role !== 'user') {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+
+        $cart = session()->get('cart', []);
+
+        if (empty($cart)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Keranjang belanja kosong.'
+            ], 400);
+        }
+
+        // Gunakan DB transaction untuk menjaga konsistensi data
+        try {
+            return DB::transaction(function () use ($cart, $request) {
+                $user = User::lockForUpdate()->find(Auth::id());
+                $cartItems = [];
+                $total = 0;
+
+                // Validasi semua produk di keranjang
+                foreach ($cart as $productId => $quantity) {
+                    $product = Product::lockForUpdate()->find($productId);
+
+                    if (!$product || $product->status !== 'active') {
+                        $productName = $product ? $product->name : 'Unknown';
+                        return response()->json([
+                            'success' => false,
+                            'message' => 'Produk "' . $productName . '" sudah tidak tersedia.'
+                        ], 400);
+                    }
+
+                    if ($product->stock < $quantity) {
+                        return response()->json([
+                            'success' => false,
+                            'message' => "Stok \"{$product->name}\" tidak mencukupi. Tersedia: {$product->stock}"
+                        ], 400);
+                    }
+
+                    $subtotal = $product->price * $quantity;
+                    $total += $subtotal;
+
+                    $cartItems[] = [
+                        'product' => $product,
+                        'quantity' => $quantity,
+                        'subtotal' => $subtotal,
+                    ];
+                }
+
+                // Cek saldo cukup
+                if ($user->saldo < $total) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Saldo tidak mencukupi. Saldo Anda: Rp ' . number_format($user->saldo, 0, ',', '.') . ', Total: Rp ' . number_format($total, 0, ',', '.')
+                    ], 400);
+                }
+
+                // Buat order
+                $order = Order::create([
+                    'order_number' => Order::generateOrderNumber(),
+                    'user_id' => $user->id,
+                    'total_amount' => $total,
+                    'status' => 'paid',
+                    'payment_method' => 'saldo',
+                    'notes' => $request->input('notes'),
+                ]);
+
+                // Buat order items, kurangi stok, tambah saldo penjual
+                foreach ($cartItems as $item) {
+                    OrderItem::create([
+                        'order_id' => $order->id,
+                        'product_id' => $item['product']->id,
+                        'seller_id' => $item['product']->user_id,
+                        'product_name' => $item['product']->name,
+                        'product_price' => $item['product']->price,
+                        'quantity' => $item['quantity'],
+                        'subtotal' => $item['subtotal'],
+                    ]);
+
+                    // Kurangi stok produk
+                    $item['product']->decrement('stock', $item['quantity']);
+
+                    // Tambah saldo penjual
+                    $seller = User::find($item['product']->user_id);
+                    if ($seller) {
+                        $seller->increment('saldo', $item['subtotal']);
+                    }
+                }
+
+                // Kurangi saldo user
+                $user->decrement('saldo', $total);
+
+                // Kosongkan keranjang
+                session()->forget('cart');
+
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Pembayaran berhasil!',
+                    'data' => [
+                        'order_number' => $order->order_number,
+                        'total_amount' => $total,
+                        'saldo_remaining' => $user->fresh()->saldo,
+                        'items_count' => count($cartItems),
+                    ]
+                ]);
+            });
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan saat memproses pembayaran. Silakan coba lagi.'
+            ], 500);
+        }
     }
 }
