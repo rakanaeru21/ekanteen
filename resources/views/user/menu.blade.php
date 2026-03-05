@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Menu Makanan — E-Kanteen</title>
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=inter:300,400,500,600,700,800,900&family=poppins:400,500,600,700,800,900" rel="stylesheet" />
@@ -605,6 +606,51 @@
             cursor: not-allowed;
         }
 
+        /* ========== NOTIFICATION ========== */
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 32px;
+            background: var(--white);
+            border-radius: 8px;
+            padding: 16px 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            display: none;
+            align-items: center;
+            gap: 12px;
+            z-index: 1001;
+            min-width: 300px;
+        }
+        .notification.show {
+            display: flex;
+            animation: slideInRight 0.3s ease;
+        }
+        .notification.success {
+            border-left: 4px solid var(--green);
+        }
+        .notification.error {
+            border-left: 4px solid var(--red);
+        }
+        .notification i {
+            font-size: 1.2rem;
+        }
+        .notification.success i {
+            color: var(--green);
+        }
+        .notification.error i {
+            color: var(--red);
+        }
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
         /* ========== RESPONSIVE ========== */
         @media (max-width: 1024px) {
             .sidebar {
@@ -709,10 +755,10 @@
 
             <div class="menu-section">
                 <div class="menu-label">Pesanan</div>
-                <a href="#" class="menu-item">
+                <a href="{{ route('user.cart') }}" class="menu-item">
                     <i class="fas fa-shopping-cart"></i>
                     <span>Keranjang</span>
-                    <span class="menu-badge">0</span>
+                    <span class="menu-badge" id="cartBadge">{{ array_sum(session()->get('cart', [])) }}</span>
                 </a>
                 <a href="#" class="menu-item">
                     <i class="fas fa-clock"></i>
@@ -958,7 +1004,15 @@
         @endif
     </main>
 
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notificationMessage"></span>
+    </div>
+
     <script>
+        // CSRF Token setup
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
         // ==================== SIDEBAR FUNCTIONALITY ====================
         const sidebar = document.getElementById('sidebar');
         const nav = document.querySelector('.nav');
@@ -1022,21 +1076,69 @@
             });
         });
 
+        // ==================== NOTIFICATION ====================
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            const notificationMessage = document.getElementById('notificationMessage');
+            const icon = notification.querySelector('i');
+
+            notificationMessage.textContent = message;
+            notification.className = 'notification ' + type;
+
+            if (type === 'success') {
+                icon.className = 'fas fa-check-circle';
+            } else {
+                icon.className = 'fas fa-exclamation-circle';
+            }
+
+            notification.classList.add('show');
+
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
         // ==================== ADD TO CART FUNCTIONALITY ====================
-        function addToCart(productId) {
+        async function addToCart(productId) {
             // Add loading state to button
             const btn = event.target.closest('.add-to-cart-btn');
             const originalHTML = btn.innerHTML;
             btn.disabled = true;
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menambahkan...';
 
-            // TODO: Implement actual add to cart logic
-            // For now, just show a simple alert
-            setTimeout(() => {
-                alert('Produk akan ditambahkan ke keranjang. Fitur ini sedang dalam pengembangan.');
+            try {
+                const response = await fetch(`/user/cart/add/${productId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken
+                    },
+                    body: JSON.stringify({ quantity: 1 })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Update cart badge
+                    document.getElementById('cartBadge').textContent = data.cartCount;
+
+                    // Show success notification
+                    showNotification(data.message, 'success');
+
+                    // Reset button
+                    btn.disabled = false;
+                    btn.innerHTML = originalHTML;
+                } else {
+                    showNotification(data.message, 'error');
+                    btn.disabled = false;
+                    btn.innerHTML = originalHTML;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showNotification('Terjadi kesalahan saat menambahkan ke keranjang', 'error');
                 btn.disabled = false;
                 btn.innerHTML = originalHTML;
-            }, 500);
+            }
         }
 
         // ==================== RESPONSIVE SIDEBAR ====================

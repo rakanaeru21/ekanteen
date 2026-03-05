@@ -573,10 +573,10 @@
 
             <div class="menu-section">
                 <div class="menu-label">Pesanan</div>
-                <a href="#" class="menu-item">
+                <a href="{{ route('user.cart') }}" class="menu-item">
                     <i class="fas fa-shopping-cart"></i>
                     <span>Keranjang</span>
-                    <span class="menu-badge">0</span>
+                    <span class="menu-badge">{{ array_sum(session()->get('cart', [])) }}</span>
                 </a>
                 <a href="#" class="menu-item">
                     <i class="fas fa-clock"></i>

@@ -46,6 +46,13 @@ Route::middleware(['auth'])->prefix('penjual')->group(function () {
 Route::middleware(['auth'])->prefix('user')->group(function () {
     Route::get('/menu', [UserController::class, 'menu'])->name('user.menu');
     Route::get('/menu/{id}', [UserController::class, 'showProduct'])->name('user.product.detail');
+
+    // Cart Routes
+    Route::get('/cart', [UserController::class, 'cart'])->name('user.cart');
+    Route::post('/cart/add/{id}', [UserController::class, 'addToCart'])->name('user.cart.add');
+    Route::put('/cart/update/{id}', [UserController::class, 'updateCart'])->name('user.cart.update');
+    Route::delete('/cart/remove/{id}', [UserController::class, 'removeFromCart'])->name('user.cart.remove');
+    Route::delete('/cart/clear', [UserController::class, 'clearCart'])->name('user.cart.clear');
 });
 
 // Admin Management Routes (hanya untuk admin)
