@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -137,5 +139,96 @@ class PenjualController extends Controller
 
         return redirect()->route('penjual.products')
                         ->with('success', 'Produk berhasil dihapus!');
+    }
+
+    /**
+     * Display incoming orders for the seller.
+     */
+    public function orders()
+    {
+        if (Auth::user()->role !== 'penjual') {
+            return redirect()->route('dashboard');
+        }
+
+        $sellerId = Auth::id();
+
+        // Get all orders that contain items from this seller
+        $query = Order::whereHas('items', function ($q) use ($sellerId) {
+                $q->where('seller_id', $sellerId);
+            })
+            ->with(['user', 'items' => function ($q) use ($sellerId) {
+                $q->where('seller_id', $sellerId);
+            }]);
+
+        // Filter by status if provided
+        if ($status = request('status')) {
+            $query->where('status', $status);
+        }
+
+        $orders = $query->orderBy('created_at', 'desc')->paginate(15);
+
+        // Count orders by status for this seller
+        $orderCounts = [
+            'all' => Order::whereHas('items', fn($q) => $q->where('seller_id', $sellerId))->count(),
+            'paid' => Order::whereHas('items', fn($q) => $q->where('seller_id', $sellerId))->where('status', 'paid')->count(),
+            'processing' => Order::whereHas('items', fn($q) => $q->where('seller_id', $sellerId))->where('status', 'processing')->count(),
+            'completed' => Order::whereHas('items', fn($q) => $q->where('seller_id', $sellerId))->where('status', 'completed')->count(),
+            'cancelled' => Order::whereHas('items', fn($q) => $q->where('seller_id', $sellerId))->where('status', 'cancelled')->count(),
+        ];
+
+        return view('penjual.orders', compact('orders', 'orderCounts'));
+    }
+
+    /**
+     * Update order status.
+     */
+    public function updateOrderStatus(Request $request, Order $order)
+    {
+        if (Auth::user()->role !== 'penjual') {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+
+        $sellerId = Auth::id();
+
+        // Verify this order has items from this seller
+        $hasItems = $order->items()->where('seller_id', $sellerId)->exists();
+        if (!$hasItems) {
+            return response()->json(['success' => false, 'message' => 'Pesanan tidak ditemukan.'], 404);
+        }
+
+        $request->validate([
+            'status' => 'required|in:processing,completed,cancelled',
+        ]);
+
+        $oldStatus = $order->status;
+        $newStatus = $request->status;
+
+        // Validasi alur status
+        $allowedTransitions = [
+            'paid' => ['processing', 'cancelled'],
+            'processing' => ['completed', 'cancelled'],
+        ];
+
+        if (!isset($allowedTransitions[$oldStatus]) || !in_array($newStatus, $allowedTransitions[$oldStatus])) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Perubahan status tidak valid.'
+            ], 400);
+        }
+
+        $order->update(['status' => $newStatus]);
+
+        $statusLabels = [
+            'processing' => 'Diproses',
+            'completed' => 'Selesai',
+            'cancelled' => 'Dibatalkan',
+        ];
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Status pesanan berhasil diubah menjadi "' . ($statusLabels[$newStatus] ?? $newStatus) . '".',
+            'new_status' => $newStatus,
+            'new_status_label' => $statusLabels[$newStatus] ?? $newStatus,
+        ]);
     }
 }

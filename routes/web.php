@@ -40,6 +40,10 @@ Route::middleware(['auth'])->prefix('penjual')->group(function () {
     Route::get('/products/{product}/edit', [PenjualController::class, 'editProduct'])->name('penjual.products.edit');
     Route::put('/products/{product}', [PenjualController::class, 'updateProduct'])->name('penjual.products.update');
     Route::delete('/products/{product}', [PenjualController::class, 'deleteProduct'])->name('penjual.products.delete');
+
+    // Pesanan Masuk
+    Route::get('/orders', [PenjualController::class, 'orders'])->name('penjual.orders');
+    Route::put('/orders/{order}/status', [PenjualController::class, 'updateOrderStatus'])->name('penjual.orders.updateStatus');
 });
 
 // User Routes (hanya untuk user biasa)
@@ -56,6 +60,9 @@ Route::middleware(['auth'])->prefix('user')->group(function () {
 
     // Checkout
     Route::post('/checkout', [UserController::class, 'checkout'])->name('user.checkout');
+
+    // Riwayat Pesanan
+    Route::get('/orders', [UserController::class, 'orders'])->name('user.orders');
 });
 
 // Admin Management Routes (hanya untuk admin)

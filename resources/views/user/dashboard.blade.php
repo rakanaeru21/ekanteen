@@ -583,7 +583,7 @@
                     <span>Pesanan Aktif</span>
                     <span class="menu-badge">0</span>
                 </a>
-                <a href="#" class="menu-item">
+                <a href="{{ route('user.orders') }}" class="menu-item">
                     <i class="fas fa-history"></i>
                     <span>Riwayat Pesanan</span>
                 </a>
@@ -727,7 +727,7 @@
                             <i class="fas fa-shopping-cart"></i>
                             <span>Lihat Keranjang</span>
                         </a>
-                        <a href="#" class="action-item">
+                        <a href="{{ route('user.orders') }}" class="action-item">
                             <i class="fas fa-history"></i>
                             <span>Riwayat Pesanan</span>
                         </a>

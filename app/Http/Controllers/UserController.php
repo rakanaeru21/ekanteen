@@ -367,4 +367,35 @@ class UserController extends Controller
             ], 500);
         }
     }
+
+    /**
+     * Tampilkan riwayat pesanan user.
+     */
+    public function orders(Request $request)
+    {
+        if (Auth::user()->role !== 'user') {
+            return redirect()->route('dashboard');
+        }
+
+        $query = Order::where('user_id', Auth::id())
+            ->with(['items.product', 'items.seller']);
+
+        // Filter by status
+        if ($status = $request->get('status')) {
+            $query->where('status', $status);
+        }
+
+        $orders = $query->orderBy('created_at', 'desc')->paginate(10);
+
+        // Count by status
+        $orderCounts = [
+            'all' => Order::where('user_id', Auth::id())->count(),
+            'paid' => Order::where('user_id', Auth::id())->where('status', 'paid')->count(),
+            'processing' => Order::where('user_id', Auth::id())->where('status', 'processing')->count(),
+            'completed' => Order::where('user_id', Auth::id())->where('status', 'completed')->count(),
+            'cancelled' => Order::where('user_id', Auth::id())->where('status', 'cancelled')->count(),
+        ];
+
+        return view('user.orders', compact('orders', 'orderCounts'));
+    }
 }
