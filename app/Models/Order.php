@@ -15,6 +15,8 @@ class Order extends Model
         'total_amount',
         'status',
         'payment_method',
+        'pickup_time',
+        'pickup_code',
         'notes',
     ];
 
@@ -34,6 +36,18 @@ class Order extends Model
         $date = now()->format('Ymd');
         $random = strtoupper(substr(uniqid(), -5));
         return "{$prefix}-{$date}-{$random}";
+    }
+
+    /**
+     * Generate unique 4-digit pickup code
+     */
+    public static function generatePickupCode(): string
+    {
+        do {
+            $code = str_pad(random_int(0, 9999), 4, '0', STR_PAD_LEFT);
+        } while (self::where('pickup_code', $code)->whereIn('status', ['paid', 'processing'])->exists());
+
+        return $code;
     }
 
     /**

@@ -843,6 +843,18 @@
                                     <i class="fas fa-clock"></i>
                                     {{ $order->created_at->format('d M Y, H:i') }}
                                 </span>
+                                @if($order->pickup_time)
+                                    <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;background:var(--orange-light);color:var(--orange);border-radius:20px;font-size:0.75rem;font-weight:600;margin-top:4px;">
+                                        <i class="fas fa-clock"></i>
+                                        {{ $order->pickup_time === 'istirahat_1' ? 'Istirahat 1 (09:30)' : 'Istirahat 2 (12:00)' }}
+                                    </span>
+                                @endif
+                                @if($order->pickup_code && in_array($order->status, ['paid', 'processing']))
+                                    <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;background:var(--blue-light);color:var(--blue);border-radius:20px;font-size:0.8rem;font-weight:700;margin-top:4px;letter-spacing:3px;font-family:monospace;">
+                                        <i class="fas fa-key"></i>
+                                        {{ $order->pickup_code }}
+                                    </span>
+                                @endif
                             </div>
                             <span class="order-status status-{{ $order->status }}">
                                 @switch($order->status)
@@ -925,6 +937,8 @@
                             status: "{{ $order->status }}",
                             status_label: "{{ $order->status === 'paid' ? 'Menunggu' : ($order->status === 'processing' ? 'Diproses' : ($order->status === 'completed' ? 'Selesai' : 'Dibatalkan')) }}",
                             payment_method: "{{ ucfirst($order->payment_method) }}",
+                            pickup_time: "{{ $order->pickup_time === 'istirahat_1' ? 'Istirahat Pertama (09:30 - 10:00)' : ($order->pickup_time === 'istirahat_2' ? 'Istirahat Kedua (12:00 - 12:30)' : '-') }}",
+                            pickup_code: "{{ $order->pickup_code ?? '-' }}",
                             notes: @json($order->notes ?? '-'),
                             total: "Rp {{ number_format($order->total_amount, 0, ',', '.') }}",
                             items: [
@@ -1037,6 +1051,16 @@
                     <span class="label">Pembayaran</span>
                     <span class="value">${data.payment_method}</span>
                 </div>
+                <div class="detail-row">
+                    <span class="label">Waktu Ambil</span>
+                    <span class="value" style="color: var(--orange); font-weight: 600;">${data.pickup_time}</span>
+                </div>
+                ${data.pickup_code !== '-' && (data.status === 'paid' || data.status === 'processing') ? `
+                <div style="background:var(--orange-light);border:2px dashed var(--orange);border-radius:10px;padding:14px;margin:12px 0;text-align:center;">
+                    <div style="font-size:0.75rem;color:var(--gray-500);margin-bottom:2px;">Kode Pengambilan</div>
+                    <div style="font-family:'Poppins',monospace;font-size:1.8rem;font-weight:800;color:var(--orange);letter-spacing:6px;">${data.pickup_code}</div>
+                    <div style="font-size:0.75rem;color:var(--gray-500);margin-top:4px;"><i class='fas fa-info-circle'></i> Sebutkan kode ini ke penjual</div>
+                </div>` : ''}
                 ${data.notes !== '-' ? `
                 <div class="detail-row">
                     <span class="label">Catatan</span>

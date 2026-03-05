@@ -267,9 +267,18 @@ class UserController extends Controller
             ], 400);
         }
 
+        // Validasi waktu pengambilan
+        $pickupTime = $request->input('pickup_time');
+        if (!in_array($pickupTime, ['istirahat_1', 'istirahat_2'])) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Silakan pilih waktu pengambilan terlebih dahulu.'
+            ], 400);
+        }
+
         // Gunakan DB transaction untuk menjaga konsistensi data
         try {
-            return DB::transaction(function () use ($cart, $request) {
+            return DB::transaction(function () use ($cart, $request, $pickupTime) {
                 $user = User::lockForUpdate()->find(Auth::id());
                 $cartItems = [];
                 $total = 0;
@@ -318,6 +327,8 @@ class UserController extends Controller
                     'total_amount' => $total,
                     'status' => 'paid',
                     'payment_method' => 'saldo',
+                    'pickup_time' => $pickupTime,
+                    'pickup_code' => Order::generatePickupCode(),
                     'notes' => $request->input('notes'),
                 ]);
 
@@ -357,6 +368,8 @@ class UserController extends Controller
                         'total_amount' => $total,
                         'saldo_remaining' => $user->fresh()->saldo,
                         'items_count' => count($cartItems),
+                        'pickup_time' => $pickupTime === 'istirahat_1' ? 'Istirahat Pertama' : 'Istirahat Kedua',
+                        'pickup_code' => $order->pickup_code,
                     ]
                 ]);
             });

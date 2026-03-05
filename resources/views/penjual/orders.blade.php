@@ -776,6 +776,20 @@
                                             <span><i class="fas fa-phone"></i> {{ $order->user->nomer_hp }}</span>
                                         @endif
                                     </div>
+                                    @if($order->pickup_time)
+                                        <div style="margin-top:6px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                            <span style="display:inline-flex;align-items:center;gap:5px;padding:4px 12px;background:var(--orange-light);color:var(--orange);border-radius:20px;font-size:0.8rem;font-weight:600;">
+                                                <i class="fas fa-clock"></i>
+                                                {{ $order->pickup_time === 'istirahat_1' ? 'Ambil: Istirahat 1 (09:30)' : 'Ambil: Istirahat 2 (12:00)' }}
+                                            </span>
+                                            @if($order->pickup_code)
+                                                <span style="display:inline-flex;align-items:center;gap:5px;padding:4px 12px;background:var(--blue-light);color:var(--blue);border-radius:20px;font-size:0.9rem;font-weight:700;letter-spacing:3px;font-family:monospace;">
+                                                    <i class="fas fa-key"></i>
+                                                    {{ $order->pickup_code }}
+                                                </span>
+                                            @endif
+                                        </div>
+                                    @endif
                                 </div>
                             </div>
 

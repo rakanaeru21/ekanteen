@@ -807,6 +807,30 @@
                         <span class="summary-value summary-total" id="totalValue">Rp {{ number_format($total, 0, ',', '.') }}</span>
                     </div>
 
+                    <!-- Pilih Waktu Pengambilan -->
+                    <div style="margin-top: 20px; margin-bottom: 20px;">
+                        <label style="display: block; font-size: 0.9rem; font-weight: 600; color: var(--gray-700); margin-bottom: 10px;">
+                            <i class="fas fa-clock" style="color: var(--orange); margin-right: 4px;"></i> Waktu Pengambilan
+                        </label>
+                        <div style="display: flex; gap: 10px;">
+                            <label class="pickup-option" id="pickupOption1" onclick="selectPickupTime('istirahat_1', this)" style="flex:1; cursor:pointer; border:2px solid var(--gray-200); border-radius:10px; padding:14px 12px; text-align:center; transition:all 0.2s; background:var(--white);">
+                                <input type="radio" name="pickup_time" value="istirahat_1" style="display:none;">
+                                <i class="fas fa-sun" style="font-size:1.3rem; color:var(--gray-400); display:block; margin-bottom:6px; transition:color 0.2s;"></i>
+                                <span style="font-weight:600; font-size:0.85rem; color:var(--gray-600); display:block;">Istirahat 1</span>
+                                <span style="font-size:0.75rem; color:var(--gray-400);">09:30 - 10:00</span>
+                            </label>
+                            <label class="pickup-option" id="pickupOption2" onclick="selectPickupTime('istirahat_2', this)" style="flex:1; cursor:pointer; border:2px solid var(--gray-200); border-radius:10px; padding:14px 12px; text-align:center; transition:all 0.2s; background:var(--white);">
+                                <input type="radio" name="pickup_time" value="istirahat_2" style="display:none;">
+                                <i class="fas fa-cloud-sun" style="font-size:1.3rem; color:var(--gray-400); display:block; margin-bottom:6px; transition:color 0.2s;"></i>
+                                <span style="font-weight:600; font-size:0.85rem; color:var(--gray-600); display:block;">Istirahat 2</span>
+                                <span style="font-size:0.75rem; color:var(--gray-400);">12:00 - 12:30</span>
+                            </label>
+                        </div>
+                        <p id="pickupWarning" style="display:none; font-size:0.8rem; color:var(--red); margin-top:8px;">
+                            <i class="fas fa-exclamation-circle"></i> Pilih waktu pengambilan terlebih dahulu
+                        </p>
+                    </div>
+
                     @if(Auth::user()->saldo < $total)
                         <div id="saldoWarning" style="background: var(--red-light); border: 1px solid var(--red); border-radius: 8px; padding: 12px 16px; margin-top: 16px; font-size: 0.85rem; color: var(--red); display: flex; align-items: center; gap: 8px;">
                             <i class="fas fa-exclamation-triangle"></i>
@@ -1058,9 +1082,36 @@
             document.getElementById('totalValue').textContent = 'Rp ' + total.toLocaleString('id-ID');
         }
 
+        // Selected pickup time
+        let selectedPickupTime = null;
+
+        function selectPickupTime(value, element) {
+            selectedPickupTime = value;
+            // Reset all options
+            document.querySelectorAll('.pickup-option').forEach(opt => {
+                opt.style.borderColor = 'var(--gray-200)';
+                opt.style.background = 'var(--white)';
+                opt.querySelector('i').style.color = 'var(--gray-400)';
+            });
+            // Highlight selected
+            element.style.borderColor = 'var(--orange)';
+            element.style.background = 'var(--orange-light)';
+            element.querySelector('i').style.color = 'var(--orange)';
+            element.querySelector('input').checked = true;
+            // Hide warning
+            document.getElementById('pickupWarning').style.display = 'none';
+        }
+
         // Checkout
         async function checkout() {
             const checkoutBtn = document.getElementById('checkoutBtn');
+
+            // Validate pickup time selection
+            if (!selectedPickupTime) {
+                document.getElementById('pickupWarning').style.display = 'block';
+                showNotification('Pilih waktu pengambilan terlebih dahulu', 'error');
+                return;
+            }
 
             if (!confirm('Anda yakin ingin melakukan pembayaran menggunakan saldo?')) {
                 return;
@@ -1078,7 +1129,9 @@
                         'X-CSRF-TOKEN': csrfToken,
                         'Accept': 'application/json',
                     },
-                    body: JSON.stringify({})
+                    body: JSON.stringify({
+                        pickup_time: selectedPickupTime
+                    })
                 });
 
                 const data = await response.json();
@@ -1111,7 +1164,12 @@
                         <i class="fas fa-check"></i>
                     </div>
                     <h2 style="font-family:'Poppins',sans-serif;font-size:1.4rem;font-weight:700;color:var(--black);margin-bottom:8px;">Pembayaran Berhasil!</h2>
-                    <p style="color:var(--gray-500);font-size:0.95rem;margin-bottom:24px;">Pesanan Anda sedang diproses</p>
+                    <p style="color:var(--gray-500);font-size:0.95rem;margin-bottom:16px;">Pesanan Anda sedang diproses</p>
+                    <div style="background:var(--orange-light);border:2px dashed var(--orange);border-radius:12px;padding:16px;margin-bottom:20px;">
+                        <div style="font-size:0.8rem;color:var(--gray-500);margin-bottom:4px;">Kode Pengambilan</div>
+                        <div style="font-family:'Poppins',monospace;font-size:2.4rem;font-weight:800;color:var(--orange);letter-spacing:8px;">${data.pickup_code}</div>
+                        <div style="font-size:0.8rem;color:var(--gray-500);margin-top:6px;"><i class='fas fa-info-circle'></i> Sebutkan kode ini ke penjual</div>
+                    </div>
                     <div style="background:var(--gray-50);border-radius:12px;padding:20px;text-align:left;margin-bottom:24px;">
                         <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--gray-100);">
                             <span style="color:var(--gray-500);font-size:0.9rem;">No. Pesanan</span>
@@ -1120,6 +1178,10 @@
                         <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--gray-100);">
                             <span style="color:var(--gray-500);font-size:0.9rem;">Jumlah Item</span>
                             <span style="font-weight:600;font-size:0.9rem;color:var(--black);">${data.items_count} item</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--gray-100);">
+                            <span style="color:var(--gray-500);font-size:0.9rem;">Waktu Ambil</span>
+                            <span style="font-weight:600;font-size:0.9rem;color:var(--orange);">${data.pickup_time}</span>
                         </div>
                         <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--gray-100);">
                             <span style="color:var(--gray-500);font-size:0.9rem;">Total Bayar</span>
