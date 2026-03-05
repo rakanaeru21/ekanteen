@@ -599,11 +599,11 @@
                     <span>Pesanan Masuk</span>
                     <span class="menu-badge">0</span>
                 </a>
-                <a href="#" class="menu-item">
+                {{-- <a href="#" class="menu-item">
                     <i class="fas fa-star"></i>
                     <span>Ulasan Produk</span>
                     <span class="menu-badge">0</span>
-                </a>
+                </a> --}}
             </div>
 
             <div class="menu-section">

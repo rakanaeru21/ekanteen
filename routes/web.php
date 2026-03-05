@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\PenjualController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -39,6 +40,12 @@ Route::middleware(['auth'])->prefix('penjual')->group(function () {
     Route::get('/products/{product}/edit', [PenjualController::class, 'editProduct'])->name('penjual.products.edit');
     Route::put('/products/{product}', [PenjualController::class, 'updateProduct'])->name('penjual.products.update');
     Route::delete('/products/{product}', [PenjualController::class, 'deleteProduct'])->name('penjual.products.delete');
+});
+
+// User Routes (hanya untuk user biasa)
+Route::middleware(['auth'])->prefix('user')->group(function () {
+    Route::get('/menu', [UserController::class, 'menu'])->name('user.menu');
+    Route::get('/menu/{id}', [UserController::class, 'showProduct'])->name('user.product.detail');
 });
 
 // Admin Management Routes (hanya untuk admin)
