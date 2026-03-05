@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\PenjualController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -28,6 +29,16 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/user/dashboard', [AuthController::class, 'userDashboard'])->name('user.dashboard');
     Route::get('/admin/dashboard', [AuthController::class, 'adminDashboard'])->name('admin.dashboard');
     Route::get('/penjual/dashboard', [AuthController::class, 'penjualDashboard'])->name('penjual.dashboard');
+});
+
+// Penjual Routes (hanya untuk penjual)
+Route::middleware(['auth'])->prefix('penjual')->group(function () {
+    Route::get('/products', [PenjualController::class, 'products'])->name('penjual.products');
+    Route::get('/products/create', [PenjualController::class, 'createProduct'])->name('penjual.products.create');
+    Route::post('/products', [PenjualController::class, 'storeProduct'])->name('penjual.products.store');
+    Route::get('/products/{product}/edit', [PenjualController::class, 'editProduct'])->name('penjual.products.edit');
+    Route::put('/products/{product}', [PenjualController::class, 'updateProduct'])->name('penjual.products.update');
+    Route::delete('/products/{product}', [PenjualController::class, 'deleteProduct'])->name('penjual.products.delete');
 });
 
 // Admin Management Routes (hanya untuk admin)

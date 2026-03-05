@@ -585,12 +585,12 @@
 
             <div class="menu-section">
                 <div class="menu-label">Manajemen Toko</div>
-                <a href="#" class="menu-item">
+                <a href="{{ route('penjual.products') }}" class="menu-item">
                     <i class="fas fa-box"></i>
                     <span>Produk Saya</span>
                     <span class="menu-badge">0</span>
                 </a>
-                <a href="#" class="menu-item">
+                <a href="{{ route('penjual.products.create') }}" class="menu-item">
                     <i class="fas fa-plus-circle"></i>
                     <span>Tambah Produk</span>
                 </a>
@@ -765,7 +765,7 @@
                 </div>
                 <div class="widget-content">
                     <div class="quick-actions">
-                        <a href="#" class="action-item">
+                        <a href="{{ route('penjual.products.create') }}" class="action-item">
                             <i class="fas fa-plus-circle"></i>
                             <span>Tambah Produk</span>
                         </a>
@@ -781,9 +781,9 @@
                             <i class="fas fa-store"></i>
                             <span>Kelola Toko</span>
                         </a>
-                        <a href="#" class="action-item">
-                            <i class="fas fa-star"></i>
-                            <span>Lihat Ulasan</span>
+                        <a href="{{ route('penjual.products') }}" class="action-item">
+                            <i class="fas fa-box"></i>
+                            <span>Kelola Produk</span>
                         </a>
                         <a href="#" class="action-item">
                             <i class="fas fa-wallet"></i>
