@@ -625,10 +625,6 @@
                     <i class="fas fa-home"></i>
                     <span>Dashboard</span>
                 </a>
-                <a href="#" class="menu-item">
-                    <i class="fas fa-chart-line"></i>
-                    <span>Analitik</span>
-                </a>
             </div>
 
             <div class="menu-section">
@@ -651,11 +647,7 @@
             </div>
 
             <div class="menu-section">
-                <div class="menu-label">Laporan & Keuangan</div>
-                <a href="#" class="menu-item">
-                    <i class="fas fa-chart-bar"></i>
-                    <span>Laporan Penjualan</span>
-                </a>
+                <div class="menu-label">Keuangan</div>
                 <a href="#" class="menu-item">
                     <i class="fas fa-wallet"></i>
                     <span>Keuangan</span>
@@ -667,10 +659,6 @@
                 <a href="#" class="menu-item">
                     <i class="fas fa-store"></i>
                     <span>Profil Toko</span>
-                </a>
-                <a href="#" class="menu-item">
-                    <i class="fas fa-cog"></i>
-                    <span>Pengaturan</span>
                 </a>
             </div>
         </nav>

@@ -577,10 +577,6 @@
                     <i class="fas fa-home"></i>
                     <span>Dashboard</span>
                 </a>
-                <a href="#" class="menu-item">
-                    <i class="fas fa-chart-line"></i>
-                    <span>Analitik</span>
-                </a>
             </div>
 
             <div class="menu-section">
@@ -588,7 +584,6 @@
                 <a href="{{ route('penjual.products') }}" class="menu-item">
                     <i class="fas fa-box"></i>
                     <span>Produk Saya</span>
-                    <span class="menu-badge">0</span>
                 </a>
                 <a href="{{ route('penjual.products.create') }}" class="menu-item">
                     <i class="fas fa-plus-circle"></i>
@@ -598,19 +593,10 @@
                     <i class="fas fa-shopping-cart"></i>
                     <span>Pesanan Masuk</span>
                 </a>
-                {{-- <a href="#" class="menu-item">
-                    <i class="fas fa-star"></i>
-                    <span>Ulasan Produk</span>
-                    <span class="menu-badge">0</span>
-                </a> --}}
             </div>
 
             <div class="menu-section">
-                <div class="menu-label">Laporan & Keuangan</div>
-                <a href="#" class="menu-item">
-                    <i class="fas fa-chart-bar"></i>
-                    <span>Laporan Penjualan</span>
-                </a>
+                <div class="menu-label">Keuangan</div>
                 <a href="#" class="menu-item">
                     <i class="fas fa-wallet"></i>
                     <span>Keuangan</span>
@@ -622,19 +608,6 @@
                 <a href="#" class="menu-item">
                     <i class="fas fa-store"></i>
                     <span>Profil Toko</span>
-                </a>
-                <a href="#" class="menu-item">
-                    <i class="fas fa-bell"></i>
-                    <span>Notifikasi</span>
-                    <span class="menu-badge">0</span>
-                </a>
-                <a href="#" class="menu-item">
-                    <i class="fas fa-cog"></i>
-                    <span>Pengaturan</span>
-                </a>
-                <a href="#" class="menu-item">
-                    <i class="fas fa-question-circle"></i>
-                    <span>Bantuan</span>
                 </a>
             </div>
         </nav>
