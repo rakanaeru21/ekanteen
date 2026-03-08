@@ -648,7 +648,7 @@
 
             <div class="menu-section">
                 <div class="menu-label">Keuangan</div>
-                <a href="#" class="menu-item">
+                <a href="{{ route('penjual.keuangan') }}" class="menu-item">
                     <i class="fas fa-wallet"></i>
                     <span>Keuangan</span>
                 </a>

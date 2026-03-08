@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Withdrawal;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
@@ -311,5 +312,95 @@ class AdminController extends Controller
                 'message' => 'Terjadi kesalahan saat top up saldo.'
             ], 500);
         }
+    }
+
+    /**
+     * Tampilkan halaman kelola penarikan saldo
+     */
+    public function withdrawals()
+    {
+        $query = Withdrawal::with('user')
+            ->orderByRaw("FIELD(status, 'pending', 'approved', 'rejected')")
+            ->orderBy('created_at', 'desc');
+
+        if ($status = request('status')) {
+            $query->where('status', $status);
+        }
+
+        $withdrawals = $query->paginate(20);
+
+        $counts = [
+            'all' => Withdrawal::count(),
+            'pending' => Withdrawal::where('status', 'pending')->count(),
+            'approved' => Withdrawal::where('status', 'approved')->count(),
+            'rejected' => Withdrawal::where('status', 'rejected')->count(),
+        ];
+
+        return view('admin.withdrawals', compact('withdrawals', 'counts'));
+    }
+
+    /**
+     * Approve penarikan saldo
+     */
+    public function approveWithdrawal($id)
+    {
+        $withdrawal = Withdrawal::findOrFail($id);
+
+        if ($withdrawal->status !== 'pending') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Penarikan ini sudah diproses sebelumnya.'
+            ], 400);
+        }
+
+        $user = $withdrawal->user;
+
+        if ($user->saldo < $withdrawal->amount) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Saldo penjual tidak mencukupi.'
+            ], 422);
+        }
+
+        $user->saldo -= $withdrawal->amount;
+        $user->save();
+
+        $withdrawal->update([
+            'status' => 'approved',
+            'processed_by' => auth()->id(),
+            'processed_at' => now(),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Penarikan sebesar Rp ' . number_format($withdrawal->amount, 0, ',', '.') . ' berhasil disetujui.'
+        ]);
+    }
+
+    /**
+     * Reject penarikan saldo
+     */
+    public function rejectWithdrawal(Request $request, $id)
+    {
+        $withdrawal = Withdrawal::findOrFail($id);
+
+        if ($withdrawal->status !== 'pending') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Penarikan ini sudah diproses sebelumnya.'
+            ], 400);
+        }
+
+        $withdrawal->update([
+            'status' => 'rejected',
+            'admin_notes' => $request->input('admin_notes', 'Ditolak oleh admin'),
+            'processed_by' => auth()->id(),
+            'processed_at' => now(),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Penarikan berhasil ditolak.'
+        ]);
     }
 }

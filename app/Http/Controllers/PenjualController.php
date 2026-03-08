@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\Withdrawal;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -229,6 +230,80 @@ class PenjualController extends Controller
             'message' => 'Status pesanan berhasil diubah menjadi "' . ($statusLabels[$newStatus] ?? $newStatus) . '".',
             'new_status' => $newStatus,
             'new_status_label' => $statusLabels[$newStatus] ?? $newStatus,
+        ]);
+    }
+
+    /**
+     * Display keuangan (finance) page.
+     */
+    public function keuangan()
+    {
+        if (Auth::user()->role !== 'penjual') {
+            return redirect()->route('dashboard');
+        }
+
+        $user = Auth::user();
+        $withdrawals = Withdrawal::where('user_id', $user->id)
+            ->orderBy('created_at', 'desc')
+            ->paginate(10);
+
+        $totalWithdrawn = Withdrawal::where('user_id', $user->id)
+            ->where('status', 'approved')
+            ->sum('amount');
+
+        $pendingWithdrawals = Withdrawal::where('user_id', $user->id)
+            ->where('status', 'pending')
+            ->sum('amount');
+
+        return view('penjual.keuangan', compact('user', 'withdrawals', 'totalWithdrawn', 'pendingWithdrawals'));
+    }
+
+    /**
+     * Request a withdrawal.
+     */
+    public function requestWithdrawal(Request $request)
+    {
+        if (Auth::user()->role !== 'penjual') {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+
+        $request->validate([
+            'amount' => 'required|numeric|min:10000',
+            'notes' => 'nullable|string|max:500',
+        ], [
+            'amount.required' => 'Jumlah penarikan wajib diisi.',
+            'amount.numeric' => 'Jumlah penarikan harus berupa angka.',
+            'amount.min' => 'Jumlah penarikan minimal Rp 10.000.',
+        ]);
+
+        $user = Auth::user();
+        $amount = $request->amount;
+
+        // Check pending withdrawals
+        $pendingAmount = Withdrawal::where('user_id', $user->id)
+            ->where('status', 'pending')
+            ->sum('amount');
+
+        $availableBalance = $user->saldo - $pendingAmount;
+
+        if ($amount > $availableBalance) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Saldo tidak mencukupi. Saldo tersedia: Rp ' . number_format($availableBalance, 0, ',', '.')
+            ], 422);
+        }
+
+        $withdrawal = Withdrawal::create([
+            'user_id' => $user->id,
+            'amount' => $amount,
+            'notes' => $request->notes,
+            'status' => 'pending',
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Permintaan penarikan sebesar Rp ' . number_format($amount, 0, ',', '.') . ' berhasil diajukan.',
+            'data' => $withdrawal,
         ]);
     }
 }

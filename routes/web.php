@@ -44,6 +44,10 @@ Route::middleware(['auth'])->prefix('penjual')->group(function () {
     // Pesanan Masuk
     Route::get('/orders', [PenjualController::class, 'orders'])->name('penjual.orders');
     Route::put('/orders/{order}/status', [PenjualController::class, 'updateOrderStatus'])->name('penjual.orders.updateStatus');
+
+    // Keuangan
+    Route::get('/keuangan', [PenjualController::class, 'keuangan'])->name('penjual.keuangan');
+    Route::post('/keuangan/withdraw', [PenjualController::class, 'requestWithdrawal'])->name('penjual.keuangan.withdraw');
 });
 
 // User Routes (hanya untuk user biasa)
@@ -82,4 +86,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('/topup', [AdminController::class, 'topUpPage'])->name('admin.topup');
     Route::post('/topup/search', [AdminController::class, 'searchUserByPhone'])->name('admin.topup.search');
     Route::post('/topup/process', [AdminController::class, 'topUpSaldo'])->name('admin.topup.process');
+
+    // Penarikan Saldo
+    Route::get('/withdrawals', [AdminController::class, 'withdrawals'])->name('admin.withdrawals');
+    Route::put('/withdrawals/{id}/approve', [AdminController::class, 'approveWithdrawal'])->name('admin.withdrawals.approve');
+    Route::put('/withdrawals/{id}/reject', [AdminController::class, 'rejectWithdrawal'])->name('admin.withdrawals.reject');
 });

@@ -512,26 +512,9 @@
                     <i class="fas fa-wallet"></i>
                     <span>Top Up Saldo</span>
                 </a>
-            </div>
-
-            <div class="menu-section">
-                <div class="menu-label">Sistem</div>
-                <a href="#" class="menu-item">
-                    <i class="fas fa-file-alt"></i>
-                    <span>Laporan</span>
-                </a>
-                <a href="#" class="menu-item">
-                    <i class="fas fa-bell"></i>
-                    <span>Notifikasi</span>
-                    <span class="menu-badge">3</span>
-                </a>
-                <a href="#" class="menu-item">
-                    <i class="fas fa-cog"></i>
-                    <span>Pengaturan</span>
-                </a>
-                <a href="#" class="menu-item">
-                    <i class="fas fa-question-circle"></i>
-                    <span>Bantuan</span>
+                <a href="{{ route('admin.withdrawals') }}" class="menu-item">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>Penarikan Saldo</span>
                 </a>
             </div>
         </nav>
