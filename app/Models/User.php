@@ -27,6 +27,11 @@ class User extends Authenticatable
         'role',
         'status',
         'saldo',
+        'store_name',
+        'store_description',
+        'store_image',
+        'store_address',
+        'store_phone',
     ];
 
     /**

@@ -306,4 +306,60 @@ class PenjualController extends Controller
             'data' => $withdrawal,
         ]);
     }
+
+    /**
+     * Display store profile page.
+     */
+    public function profilToko()
+    {
+        if (Auth::user()->role !== 'penjual') {
+            return redirect()->route('dashboard');
+        }
+
+        $user = Auth::user();
+        $totalProducts = Product::where('user_id', $user->id)->count();
+        $totalOrders = Order::whereHas('items', fn($q) => $q->where('seller_id', $user->id))
+            ->where('status', 'completed')
+            ->count();
+
+        return view('penjual.profil-toko', compact('user', 'totalProducts', 'totalOrders'));
+    }
+
+    /**
+     * Update store profile.
+     */
+    public function updateProfilToko(Request $request)
+    {
+        if (Auth::user()->role !== 'penjual') {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+
+        $request->validate([
+            'store_name' => 'required|string|max:255',
+            'store_description' => 'nullable|string|max:1000',
+            'store_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'store_address' => 'nullable|string|max:500',
+            'store_phone' => 'nullable|string|max:20',
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:users,email,' . Auth::id(),
+            'nomer_hp' => 'nullable|string|max:15',
+        ]);
+
+        $user = Auth::user();
+
+        $data = $request->only(['store_name', 'store_description', 'store_address', 'store_phone', 'name', 'email', 'nomer_hp']);
+
+        if ($request->hasFile('store_image')) {
+            // Delete old image if exists
+            if ($user->store_image && Storage::disk('public')->exists($user->store_image)) {
+                Storage::disk('public')->delete($user->store_image);
+            }
+
+            $data['store_image'] = $request->file('store_image')->store('stores', 'public');
+        }
+
+        $user->update($data);
+
+        return redirect()->route('penjual.profil-toko')->with('success', 'Profil toko berhasil diperbarui!');
+    }
 }

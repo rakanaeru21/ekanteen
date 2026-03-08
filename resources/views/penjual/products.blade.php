@@ -616,7 +616,7 @@
 
             <div class="menu-section">
                 <div class="menu-label">Pengaturan</div>
-                <a href="#" class="menu-item">
+                <a href="{{ route('penjual.profil-toko') }}" class="menu-item">
                     <i class="fas fa-store"></i>
                     <span>Profil Toko</span>
                 </a>

@@ -48,6 +48,10 @@ Route::middleware(['auth'])->prefix('penjual')->group(function () {
     // Keuangan
     Route::get('/keuangan', [PenjualController::class, 'keuangan'])->name('penjual.keuangan');
     Route::post('/keuangan/withdraw', [PenjualController::class, 'requestWithdrawal'])->name('penjual.keuangan.withdraw');
+
+    // Profil Toko
+    Route::get('/profil-toko', [PenjualController::class, 'profilToko'])->name('penjual.profil-toko');
+    Route::put('/profil-toko', [PenjualController::class, 'updateProfilToko'])->name('penjual.profil-toko.update');
 });
 
 // User Routes (hanya untuk user biasa)

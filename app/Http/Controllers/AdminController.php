@@ -6,7 +6,7 @@ use App\Models\User;
 use App\Models\Withdrawal;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules;
+use Illuminate\Support\Facades\Log;
 
 class AdminController extends Controller
 {
@@ -144,7 +144,7 @@ class AdminController extends Controller
             $user = User::where('role', 'user')->findOrFail($id);
 
             // Debug: Log request data
-            \Log::info('Update User Request Data:', $request->all());
+            Log::info('Update User Request Data:', $request->all());
 
             $validated = $request->validate([
                 'name'     => ['required', 'string', 'max:255'],
@@ -163,7 +163,7 @@ class AdminController extends Controller
             ]);
 
             // Debug: Log validated data
-            \Log::info('Validated User Data:', $validated);
+            Log::info('Validated User Data:', $validated);
 
             $user->update([
                 'name'     => $validated['name'],
@@ -181,7 +181,7 @@ class AdminController extends Controller
 
         } catch (\Illuminate\Validation\ValidationException $e) {
             // Debug: Log validation errors
-            \Log::error('Validation Errors:', $e->errors());
+            Log::error('Validation Errors:', $e->errors());
 
             return response()->json([
                 'success' => false,
@@ -190,7 +190,7 @@ class AdminController extends Controller
             ], 422);
         } catch (\Exception $e) {
             // Debug: Log general errors
-            \Log::error('Update User Error:', ['error' => $e->getMessage()]);
+            Log::error('Update User Error:', ['error' => $e->getMessage()]);
 
             return response()->json([
                 'success' => false,
@@ -367,7 +367,7 @@ class AdminController extends Controller
 
         $withdrawal->update([
             'status' => 'approved',
-            'processed_by' => auth()->id(),
+            'processed_by' => auth()->user()->id,
             'processed_at' => now(),
         ]);
 
@@ -394,7 +394,7 @@ class AdminController extends Controller
         $withdrawal->update([
             'status' => 'rejected',
             'admin_notes' => $request->input('admin_notes', 'Ditolak oleh admin'),
-            'processed_by' => auth()->id(),
+            'processed_by' => auth()->user()->id,
             'processed_at' => now(),
         ]);
 
