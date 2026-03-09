@@ -742,10 +742,6 @@
                     <span>Keranjang</span>
                     <span class="menu-badge">{{ array_sum(session()->get('cart', [])) }}</span>
                 </a>
-                <a href="#" class="menu-item">
-                    <i class="fas fa-clock"></i>
-                    <span>Pesanan Aktif</span>
-                </a>
                 <a href="{{ route('user.orders') }}" class="menu-item active">
                     <i class="fas fa-history"></i>
                     <span>Riwayat Pesanan</span>
@@ -755,16 +751,8 @@
             <div class="menu-section">
                 <div class="menu-label">Akun</div>
                 <a href="#" class="menu-item">
-                    <i class="fas fa-user"></i>
-                    <span>Profil Saya</span>
-                </a>
-                <a href="#" class="menu-item">
-                    <i class="fas fa-wallet"></i>
-                    <span>Saldo</span>
-                </a>
-                <a href="#" class="menu-item">
-                    <i class="fas fa-cog"></i>
-                    <span>Pengaturan</span>
+                    <i class="fas fa-user-edit"></i>
+                    <span>Edit Profil</span>
                 </a>
             </div>
         </nav>
