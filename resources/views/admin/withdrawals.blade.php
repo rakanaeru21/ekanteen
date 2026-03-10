@@ -427,7 +427,9 @@
                             <tr>
                                 <th>Penjual</th>
                                 <th>Jumlah</th>
-                                <th>Saldo Penjual</th>
+                                <th>Pajak (3%)</th>
+                                <th>Diterima</th>
+                                <th></th>Saldo Penjual</th>
                                 <th>Catatan</th>
                                 <th>Tanggal</th>
                                 <th>Status</th>
@@ -444,6 +446,8 @@
                                         </div>
                                     </td>
                                     <td style="font-weight: 700;">Rp {{ number_format($w->amount, 0, ',', '.') }}</td>
+                                    <td style="color: var(--red);">Rp {{ number_format($w->tax_amount, 0, ',', '.') }}</td>
+                                    <td style="font-weight: 600; color: var(--green);">Rp {{ number_format($w->net_amount, 0, ',', '.') }}</td>
                                     <td>Rp {{ number_format($w->user->saldo, 0, ',', '.') }}</td>
                                     <td>
                                         @if($w->notes)

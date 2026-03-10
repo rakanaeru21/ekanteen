@@ -373,7 +373,7 @@ class AdminController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Penarikan sebesar Rp ' . number_format($withdrawal->amount, 0, ',', '.') . ' berhasil disetujui.'
+            'message' => 'Penarikan berhasil disetujui. Total dipotong: Rp ' . number_format($withdrawal->amount, 0, ',', '.') . ' (Pajak 3%: Rp ' . number_format($withdrawal->tax_amount, 0, ',', '.') . ', Diterima penjual: Rp ' . number_format($withdrawal->net_amount, 0, ',', '.') . ')'
         ]);
     }
 

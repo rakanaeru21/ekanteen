@@ -12,6 +12,9 @@ class Withdrawal extends Model
     protected $fillable = [
         'user_id',
         'amount',
+        'tax_rate',
+        'tax_amount',
+        'net_amount',
         'status',
         'notes',
         'admin_notes',
@@ -23,6 +26,9 @@ class Withdrawal extends Model
     {
         return [
             'amount' => 'decimal:2',
+            'tax_rate' => 'decimal:2',
+            'tax_amount' => 'decimal:2',
+            'net_amount' => 'decimal:2',
             'processed_at' => 'datetime',
         ];
     }

@@ -306,16 +306,23 @@ class PenjualController extends Controller
             ], 422);
         }
 
+        $taxRate = 3;
+        $taxAmount = round($amount * $taxRate / 100, 2);
+        $netAmount = $amount - $taxAmount;
+
         $withdrawal = Withdrawal::create([
             'user_id' => $user->id,
             'amount' => $amount,
+            'tax_rate' => $taxRate,
+            'tax_amount' => $taxAmount,
+            'net_amount' => $netAmount,
             'notes' => $request->notes,
             'status' => 'pending',
         ]);
 
         return response()->json([
             'success' => true,
-            'message' => 'Permintaan penarikan sebesar Rp ' . number_format($amount, 0, ',', '.') . ' berhasil diajukan.',
+            'message' => 'Permintaan penarikan sebesar Rp ' . number_format($amount, 0, ',', '.') . ' berhasil diajukan. Pajak 3%: Rp ' . number_format($taxAmount, 0, ',', '.') . ', diterima: Rp ' . number_format($netAmount, 0, ',', '.'),
             'data' => $withdrawal,
         ]);
     }

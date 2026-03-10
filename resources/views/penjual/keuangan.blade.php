@@ -663,7 +663,7 @@
                         <div class="form-group">
                             <label for="amount">Jumlah Penarikan</label>
                             <input type="number" id="amount" name="amount" min="10000" step="1000" placeholder="Masukkan jumlah (min. Rp 10.000)">
-                            <p class="form-hint">Minimal penarikan Rp 10.000</p>
+                            <p class="form-hint">Minimal penarikan Rp 10.000. Pajak 3% akan dikenakan pada setiap penarikan.</p>
                         </div>
 
                         <div class="form-group">
@@ -696,6 +696,8 @@
                                 <tr>
                                     <th>Tanggal</th>
                                     <th>Jumlah</th>
+                                    <th>Pajak (3%)</th>
+                                    <th>Diterima</th>
                                     <th>Status</th>
                                     <th>Catatan</th>
                                 </tr>
@@ -705,6 +707,8 @@
                                     <tr>
                                         <td>{{ $w->created_at->format('d M Y, H:i') }}</td>
                                         <td style="font-weight: 600;">Rp {{ number_format($w->amount, 0, ',', '.') }}</td>
+                                        <td style="color: var(--red); font-size: 0.85rem;">- Rp {{ number_format($w->tax_amount, 0, ',', '.') }}</td>
+                                        <td style="font-weight: 600; color: var(--green);">Rp {{ number_format($w->net_amount, 0, ',', '.') }}</td>
                                         <td>
                                             @if($w->status === 'pending')
                                                 <span class="status-badge status-pending"><i class="fas fa-clock"></i> Menunggu</span>
