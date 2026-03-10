@@ -704,20 +704,36 @@
 
         <!-- Status Tabs -->
         <div class="status-tabs">
-            <a href="{{ route('penjual.orders') }}" class="status-tab {{ !request('status') ? 'active' : '' }}">
+            <a href="{{ route('penjual.orders', array_filter(['pickup_time' => request('pickup_time')])) }}" class="status-tab {{ !request('status') ? 'active' : '' }}">
                 Semua <span class="tab-count">{{ $orderCounts['all'] }}</span>
             </a>
-            <a href="{{ route('penjual.orders', ['status' => 'paid']) }}" class="status-tab {{ request('status') == 'paid' ? 'active' : '' }}">
+            <a href="{{ route('penjual.orders', array_filter(['status' => 'paid', 'pickup_time' => request('pickup_time')])) }}" class="status-tab {{ request('status') == 'paid' ? 'active' : '' }}">
                 Baru <span class="tab-count">{{ $orderCounts['paid'] }}</span>
             </a>
-            <a href="{{ route('penjual.orders', ['status' => 'processing']) }}" class="status-tab {{ request('status') == 'processing' ? 'active' : '' }}">
+            <a href="{{ route('penjual.orders', array_filter(['status' => 'processing', 'pickup_time' => request('pickup_time')])) }}" class="status-tab {{ request('status') == 'processing' ? 'active' : '' }}">
                 Diproses <span class="tab-count">{{ $orderCounts['processing'] }}</span>
             </a>
-            <a href="{{ route('penjual.orders', ['status' => 'completed']) }}" class="status-tab {{ request('status') == 'completed' ? 'active' : '' }}">
+            <a href="{{ route('penjual.orders', array_filter(['status' => 'completed', 'pickup_time' => request('pickup_time')])) }}" class="status-tab {{ request('status') == 'completed' ? 'active' : '' }}">
                 Selesai <span class="tab-count">{{ $orderCounts['completed'] }}</span>
             </a>
-            <a href="{{ route('penjual.orders', ['status' => 'cancelled']) }}" class="status-tab {{ request('status') == 'cancelled' ? 'active' : '' }}">
+            <a href="{{ route('penjual.orders', array_filter(['status' => 'cancelled', 'pickup_time' => request('pickup_time')])) }}" class="status-tab {{ request('status') == 'cancelled' ? 'active' : '' }}">
                 Dibatalkan <span class="tab-count">{{ $orderCounts['cancelled'] }}</span>
+            </a>
+        </div>
+
+        <!-- Pickup Time Filter -->
+        <div class="status-tabs" style="margin-bottom: 24px;">
+            <span style="font-size: 0.85rem; font-weight: 600; color: var(--gray-500); display: flex; align-items: center; gap: 6px; margin-right: 4px;">
+                <i class="fas fa-clock"></i> Waktu Ambil:
+            </span>
+            <a href="{{ route('penjual.orders', array_filter(['status' => request('status')])) }}" class="status-tab {{ !request('pickup_time') ? 'active' : '' }}">
+                Semua
+            </a>
+            <a href="{{ route('penjual.orders', array_filter(['status' => request('status'), 'pickup_time' => 'istirahat_1'])) }}" class="status-tab {{ request('pickup_time') == 'istirahat_1' ? 'active' : '' }}">
+                Istirahat 1 (09:30) <span class="tab-count">{{ $pickupCounts['istirahat_1'] }}</span>
+            </a>
+            <a href="{{ route('penjual.orders', array_filter(['status' => request('status'), 'pickup_time' => 'istirahat_2'])) }}" class="status-tab {{ request('pickup_time') == 'istirahat_2' ? 'active' : '' }}">
+                Istirahat 2 (12:00) <span class="tab-count">{{ $pickupCounts['istirahat_2'] }}</span>
             </a>
         </div>
 

@@ -166,18 +166,31 @@ class PenjualController extends Controller
             $query->where('status', $status);
         }
 
+        // Filter by pickup_time if provided
+        if ($pickupTime = request('pickup_time')) {
+            $query->where('pickup_time', $pickupTime);
+        }
+
         $orders = $query->orderBy('created_at', 'desc')->paginate(15);
 
         // Count orders by status for this seller
+        $baseQuery = fn() => Order::whereHas('items', fn($q) => $q->where('seller_id', $sellerId));
         $orderCounts = [
-            'all' => Order::whereHas('items', fn($q) => $q->where('seller_id', $sellerId))->count(),
-            'paid' => Order::whereHas('items', fn($q) => $q->where('seller_id', $sellerId))->where('status', 'paid')->count(),
-            'processing' => Order::whereHas('items', fn($q) => $q->where('seller_id', $sellerId))->where('status', 'processing')->count(),
-            'completed' => Order::whereHas('items', fn($q) => $q->where('seller_id', $sellerId))->where('status', 'completed')->count(),
-            'cancelled' => Order::whereHas('items', fn($q) => $q->where('seller_id', $sellerId))->where('status', 'cancelled')->count(),
+            'all' => $baseQuery()->count(),
+            'paid' => $baseQuery()->where('status', 'paid')->count(),
+            'processing' => $baseQuery()->where('status', 'processing')->count(),
+            'completed' => $baseQuery()->where('status', 'completed')->count(),
+            'cancelled' => $baseQuery()->where('status', 'cancelled')->count(),
         ];
 
-        return view('penjual.orders', compact('orders', 'orderCounts'));
+        // Count orders by pickup time
+        $pickupCounts = [
+            'all' => $baseQuery()->whereNotNull('pickup_time')->count(),
+            'istirahat_1' => $baseQuery()->where('pickup_time', 'istirahat_1')->count(),
+            'istirahat_2' => $baseQuery()->where('pickup_time', 'istirahat_2')->count(),
+        ];
+
+        return view('penjual.orders', compact('orders', 'orderCounts', 'pickupCounts'));
     }
 
     /**
