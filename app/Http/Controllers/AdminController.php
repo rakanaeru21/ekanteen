@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Category;
 use App\Models\Withdrawal;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -401,6 +402,108 @@ class AdminController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Penarikan berhasil ditolak.'
+        ]);
+    }
+
+    // ==================== KATEGORI ====================
+
+    /**
+     * Tampilkan halaman kelola kategori
+     */
+    public function categories()
+    {
+        $categories = Category::withCount('products')->orderBy('name')->get();
+        return view('admin.categories', compact('categories'));
+    }
+
+    /**
+     * Simpan kategori baru
+     */
+    public function storeCategory(Request $request)
+    {
+        $request->validate([
+            'name' => ['required', 'string', 'max:100', 'unique:categories,name'],
+        ], [
+            'name.required' => 'Nama kategori wajib diisi.',
+            'name.max' => 'Nama kategori maksimal 100 karakter.',
+            'name.unique' => 'Kategori ini sudah ada.',
+        ]);
+
+        $category = Category::create([
+            'name' => $request->name,
+            'slug' => \Illuminate\Support\Str::slug($request->name),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Kategori berhasil ditambahkan!',
+            'data' => $category,
+        ]);
+    }
+
+    /**
+     * Update kategori
+     */
+    public function updateCategory(Request $request, $id)
+    {
+        try {
+            $category = Category::findOrFail($id);
+
+            $request->validate([
+                'name' => ['required', 'string', 'max:100', 'unique:categories,name,' . $id],
+            ], [
+                'name.required' => 'Nama kategori wajib diisi.',
+                'name.max' => 'Nama kategori maksimal 100 karakter.',
+                'name.unique' => 'Kategori ini sudah ada.',
+            ]);
+
+            $oldSlug = $category->slug;
+            $newSlug = \Illuminate\Support\Str::slug($request->name);
+
+            $category->update([
+                'name' => $request->name,
+                'slug' => $newSlug,
+            ]);
+
+            // Update products yang menggunakan slug lama
+            if ($oldSlug !== $newSlug) {
+                \App\Models\Product::where('category', $oldSlug)->update(['category' => $newSlug]);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Kategori berhasil diupdate!',
+                'data' => $category->fresh(),
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Data tidak valid.',
+                'errors' => $e->errors(),
+            ], 422);
+        }
+    }
+
+    /**
+     * Hapus kategori
+     */
+    public function deleteCategory($id)
+    {
+        $category = Category::findOrFail($id);
+
+        $productCount = \App\Models\Product::where('category', $category->slug)->count();
+        if ($productCount > 0) {
+            return response()->json([
+                'success' => false,
+                'message' => "Kategori tidak bisa dihapus karena masih digunakan oleh {$productCount} produk.",
+            ], 422);
+        }
+
+        $category->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Kategori berhasil dihapus!',
         ]);
     }
 }

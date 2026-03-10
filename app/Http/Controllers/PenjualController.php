@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
@@ -39,7 +40,8 @@ class PenjualController extends Controller
             return redirect()->route('dashboard');
         }
 
-        return view('penjual.create-product');
+        $categories = Category::orderBy('name')->get();
+        return view('penjual.create-product', compact('categories'));
     }
 
     /**
@@ -51,7 +53,7 @@ class PenjualController extends Controller
             'name' => 'required|string|max:255',
             'description' => 'required|string',
             'price' => 'required|numeric|min:0',
-            'category' => 'required|in:makanan,minuman,snack,buah,dessert,lainnya',
+            'category' => 'required|exists:categories,slug',
             'stock' => 'required|integer|min:0',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'status' => 'required|in:active,inactive',
@@ -81,7 +83,8 @@ class PenjualController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
-        return view('penjual.edit-product', compact('product'));
+        $categories = Category::orderBy('name')->get();
+        return view('penjual.edit-product', compact('product', 'categories'));
     }
 
     /**
@@ -98,7 +101,7 @@ class PenjualController extends Controller
             'name' => 'required|string|max:255',
             'description' => 'required|string',
             'price' => 'required|numeric|min:0',
-            'category' => 'required|in:makanan,minuman,snack,buah,dessert,lainnya',
+            'category' => 'required|exists:categories,slug',
             'stock' => 'required|integer|min:0',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'status' => 'required|in:active,inactive',

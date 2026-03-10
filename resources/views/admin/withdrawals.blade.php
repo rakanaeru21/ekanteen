@@ -318,6 +318,10 @@
                     <i class="fas fa-store"></i>
                     <span>Kelola Penjual</span>
                 </a>
+                <a href="{{ route('admin.categories') }}" class="menu-item">
+                    <i class="fas fa-tags"></i>
+                    <span>Kelola Kategori</span>
+                </a>
                 <a href="{{ route('admin.topup') }}" class="menu-item">
                     <i class="fas fa-wallet"></i>
                     <span>Top Up Saldo</span>

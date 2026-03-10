@@ -625,12 +625,9 @@
                         <label for="category" class="form-label required">Kategori</label>
                         <select id="category" name="category" class="form-select" required>
                             <option value="">Pilih Kategori</option>
-                            <option value="makanan" {{ old('category') == 'makanan' ? 'selected' : '' }}>Makanan</option>
-                            <option value="minuman" {{ old('category') == 'minuman' ? 'selected' : '' }}>Minuman</option>
-                            <option value="snack" {{ old('category') == 'snack' ? 'selected' : '' }}>Snack & Jajanan</option>
-                            <option value="buah" {{ old('category') == 'buah' ? 'selected' : '' }}>Buah-buahan</option>
-                            <option value="dessert" {{ old('category') == 'dessert' ? 'selected' : '' }}>Dessert</option>
-                            <option value="lainnya" {{ old('category') == 'lainnya' ? 'selected' : '' }}>Lainnya</option>
+                            @foreach($categories as $cat)
+                                <option value="{{ $cat->slug }}" {{ old('category') == $cat->slug ? 'selected' : '' }}>{{ $cat->name }}</option>
+                            @endforeach
                         </select>
                         @error('category')
                             <div class="form-error">{{ $message }}</div>
